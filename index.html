@@ -58,11 +58,11 @@ h2{font-size:26px;line-height:1.1;margin:22px 0 10px}
 @media(max-width:520px){.hero{grid-template-columns:1fr 1.6fr}}
 </style>
 <div class="hero"><div data-capi></div><div><h1 id="hi">Oi!</h1><p style="margin:0 0 8px">Faça missões. Ganhe moranguinhos. Use na cozinha e no salão.</p><span class="mor" id="mor1"></span> <button class="ghost sndb"></button> <button class="ghost" id="newg">Novo jogo</button></div></div>
-<div class="fun"><button id="goCake"></button><button id="goNail"></button></div><p id="lockmsg" style="font-weight:800;font-size:20px;margin:10px 0 0"></p>
+<div class="fun"><button id="goCake"></button><button id="goNail"></button><button id="goGal" style="grid-column:1/-1;min-height:64px;background:#c2569b">🖼️ Galeria</button></div><p id="lockmsg" style="font-weight:800;font-size:20px;margin:10px 0 0"></p>
 <h2>Missões da confeitaria</h2>
 <div class="mis" id="mis"></div>
 <details class="parents"><summary>Para os adultos</summary>
-<p>Cada missão tem 5 perguntas, uns 2 minutos. O nível sobe depois de 3 acertos seguidos de primeira e desce depois de 2 perguntas seguidas com erro, sem avisar a criança. Os comandos aparecem escritos, sem voz. Os sons são suaves e podem ser desligados no botão Som. Os moranguinhos só entram quando ela termina a missão (2 por acerto de primeira, 1 na segunda tentativa, mais 3 de bônus). Eles funcionam como moedinhas: cada cor, massa, cobertura, enfeite, brilho ou adesivo começa trancado e é desbloqueado para sempre com 3 a 6 moranguinhos. Só uma cor e um enfeite de cada vêm liberados. A cozinha e o salão abrem depois da primeira missão completa. O progresso fica salvo só neste aparelho.</p>
+<p>Cada missão tem 5 perguntas, uns 2 minutos. O nível sobe depois de 3 acertos seguidos de primeira e desce depois de 2 perguntas seguidas com erro, sem avisar a criança. Os comandos aparecem escritos, sem voz. Os sons são suaves e podem ser desligados no botão Som. Os moranguinhos só entram quando ela termina a missão (1 por acerto de primeira, mais 1 de bônus, no máximo 6 por missão). Eles funcionam como moedinhas: cada cor, massa, cobertura, enfeite, brilho ou adesivo começa trancado e é desbloqueado para sempre com 3 a 6 moranguinhos. Só uma cor e um enfeite de cada vêm liberados. A cozinha e o salão abrem depois da primeira missão completa. O progresso fica salvo só neste aparelho.</p>
 <table><thead><tr><th>Missão</th><th>Nível</th><th>Rodadas</th></tr></thead><tbody id="ptab"></tbody></table>
 <p id="ptot"></p>
 <button class="ghost" id="rst">Recomeçar do zero</button> <span id="rstc"></span>
@@ -143,11 +143,18 @@ h2{font-size:26px;line-height:1.1;margin:22px 0 10px}
 <div class="drow"><button class="btn" id="dok">Pronto!</button><button class="ghost" id="dnew">Começar de novo</button><button class="ghost" id="dundo">Desfazer</button></div>
 </section>
 
+<section id="gal" class="scr">
+<style>.gg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:14px}.gi{background:var(--card);border-radius:22px;padding:6px 6px 2px;box-shadow:0 6px 0 var(--sh);color:#555;font-size:14px;font-weight:700;min-height:0}.gi svg{display:block;width:100%;height:auto}.gempty{font-weight:700}</style>
+<div class="top"><button class="ghost" id="gback">🏠 Início</button><h1 style="font-size:clamp(30px,7vw,44px)">Galeria</h1></div>
+<p style="margin:0">Os últimos 5 bolos e 5 unhas. Toque num para continuar decorando.</p>
+<h2>🎂 Bolos</h2><div class="gg" id="gcake"></div>
+<h2>💅 Unhas</h2><div class="gg" id="gnail"></div>
+</section>
 <script>
 {
 const $=s=>document.getElementById(s);
 const K='capiLN_v1';
-const fresh=()=>({name:'',lv:{},st:{},miss:{},rounds:{},mor:0,own:[],day:'',today:0,cake:{m:0,c:0,t:[]},nail:{c:['#f5e6d6','#f5e6d6','#f5e6d6','#f5e6d6'],g:[0,0,0,0],s:['','','','']}});
+const fresh=()=>({name:'',lv:{},st:{},miss:{},rounds:{},mor:0,own:[],gal:{cake:[],nail:[]},day:'',today:0,cake:{m:0,c:0,t:[]},nail:{c:['#f5e6d6','#f5e6d6','#f5e6d6','#f5e6d6'],g:[0,0,0,0],s:['','','','']}});
 let S=fresh();
 try{const r=localStorage.getItem(K);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
@@ -244,7 +251,7 @@ function nextQ(){
 function missed(){const id=R.id;S.st[id]=0;S.miss[id]=(S.miss[id]||0)+1;if(S.miss[id]>=2&&lv(id)>1){S.lv[id]=lv(id)-1;S.miss[id]=0}}
 function good(firstTry){
  const id=R.id,m=pick(['Isso!','Muito bem!','Arrasou!','Que delícia!','Mandou bem!']);snd('ok');fb(m);hop($('pcapi'));
- R.got+=firstTry?2:1;
+ R.got+=firstTry?1:0;
  if(firstTry){S.st[id]=(S.st[id]||0)+1;S.miss[id]=0;if(S.st[id]>=3&&lv(id)<3){S.lv[id]=lv(id)+1;S.st[id]=0;R.up=true}}else missed();
  save();R.i++;stars();setTimeout(nextQ,G[id].type==='order'?2300:1300)}
 function hintNext(){const q=R.q,b=[...$('opts').children];const i=q.chips.findIndex((v,j)=>String(v)===String(q.order[q.pos])&&!b[j].disabled);if(b[i])b[i].classList.add('hint')}
@@ -268,7 +275,7 @@ $('back').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}home()};
 
 function confetti(){const cs=['#ff3d8b','#ffd23f','#fff','#9b5de5','#ff8fbd'];for(let i=0;i<36;i++){const s=document.createElement('span');s.className='conf';s.style.left=rnd(100)+'vw';s.style.background=cs[i%5];s.style.animationDelay=(Math.random()*.8)+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),3600)}}
 function win(){
- const id=R.id;S.rounds[id]=(S.rounds[id]||0)+1;const d=today();if(S.day!==d){S.day=d;S.today=0}S.today++;R.got+=3;S.mor+=R.got;save();
+ const id=R.id;S.rounds[id]=(S.rounds[id]||0)+1;const d=today();if(S.day!==d){S.day=d;S.today=0}S.today++;R.got+=1;S.mor+=R.got;save();
  $('wt').textContent=S.name?`Arrasou, ${S.name}!`:'Arrasou!';
  $('wmsg').textContent=`Você ganhou ${R.got} moranguinhos 🍓`;
  let ex=R.up?`Você subiu para o nível ${lv(id)}!`:'';if(S.today===3)ex+=(ex?' ':'')+'Já são 3 missões hoje. Que tal uma pausa para brincar lá fora?';
@@ -301,12 +308,14 @@ let D={k:'cake',tool:0,mode:'c',col:0};
 function dmsg(t){$('dmsg').textContent=t}
 const lk=id=>isOwn(id)?'':`<span class="lk">🔒${price(id)}</span>`;
 function deco(k){D={k,tool:0,mode:'c',col:0,want:null};$('dundo').style.display=k==='cake'?'':'none';$('dt').textContent=k==='cake'?'Cozinha da Capi':'Salão da Capi';morTxt();dmsg('Toque no cadeado para desbloquear.');drawDeco();show('deco')}
+const cakeSVG=(c,id)=>{const m=MASSA[c.m][1],cb=COB[c.c][1];return `<svg ${id?'id="sv"':''} viewBox="0 0 300 260"><ellipse cx="150" cy="226" rx="135" ry="20" fill="#fff" stroke="#f0bcd2" stroke-width="3"/><rect x="50" y="110" width="200" height="112" rx="16" fill="${m}"/><rect x="50" y="162" width="200" height="12" fill="${cb}" opacity=".85"/><rect x="44" y="96" width="212" height="34" rx="17" fill="${cb}"/>${[70,104,148,190,232].map((x,i)=>`<ellipse cx="${x}" cy="${128+[8,14,6,16,9][i]/2}" rx="10" ry="${[8,14,6,16,9][i]}" fill="${cb}"/>`).join('')}${c.t.map(t=>`<text x="${t[1]}" y="${t[2]}" font-size="30" text-anchor="middle" dominant-baseline="central">${t[0]}</text>`).join('')}</svg>`};
+const nailSVG=(n,id)=>{const xs=[78,128,178,228];return `<svg ${id?'id="sv"':''} viewBox="0 0 300 260"><defs><pattern id="gl" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.6" fill="#fff"/><circle cx="8" cy="7" r="1.1" fill="#ffd23f"/></pattern></defs><ellipse cx="153" cy="205" rx="112" ry="56" fill="#b8835a"/>${xs.map(x=>`<rect x="${x-25}" y="70" width="50" height="120" rx="25" fill="#b8835a"/><ellipse cx="${x}" cy="150" rx="13" ry="10" fill="#ff9cc4" opacity=".8"/>`).join('')}<ellipse cx="153" cy="212" rx="38" ry="24" fill="#ff9cc4" opacity=".8"/>${xs.map((x,i)=>`<g class="nail" data-n="${i}" style="cursor:pointer"><ellipse cx="${x}" cy="78" rx="19" ry="24" fill="${n.c[i]}" stroke="#7a4a2a" stroke-width="3"/>${n.g[i]?`<ellipse cx="${x}" cy="78" rx="19" ry="24" fill="url(#gl)"/>`:''}${n.s[i]?`<text x="${x}" y="80" font-size="20" text-anchor="middle" dominant-baseline="central">${n.s[i]}</text>`:''}</g>`).join('')}</svg>`};
 function drawDeco(){
  if(D.k==='cake'){const c=S.cake,m=MASSA[c.m][1],cb=COB[c.c][1];
-  $('stage').innerHTML=`<svg id="sv" viewBox="0 0 300 260"><ellipse cx="150" cy="226" rx="135" ry="20" fill="#fff" stroke="#f0bcd2" stroke-width="3"/><rect x="50" y="110" width="200" height="112" rx="16" fill="${m}"/><rect x="50" y="162" width="200" height="12" fill="${cb}" opacity=".85"/><rect x="44" y="96" width="212" height="34" rx="17" fill="${cb}"/>${[70,104,148,190,232].map((x,i)=>`<ellipse cx="${x}" cy="${128+[8,14,6,16,9][i]/2}" rx="10" ry="${[8,14,6,16,9][i]}" fill="${cb}"/>`).join('')}${c.t.map(t=>`<text x="${t[1]}" y="${t[2]}" font-size="30" text-anchor="middle" dominant-baseline="central">${t[0]}</text>`).join('')}</svg>`;
+  $('stage').innerHTML=cakeSVG(c,1);
   $('dctl').innerHTML=`<div class="pal"><b>Massa</b>${MASSA.map((x,i)=>`<button class="sw${i===c.m?' on':''}${isOwn('m'+i)?'':' locked'}" data-id="m${i}" style="background:${x[1]}" aria-label="${x[0]}">${lk('m'+i)}</button>`).join('')}</div><div class="pal"><b>Cobertura</b>${COB.map((x,i)=>`<button class="sw${i===c.c?' on':''}${isOwn('c'+i)?'':' locked'}" data-id="c${i}" style="background:${x[1]}" aria-label="${x[0]}">${lk('c'+i)}</button>`).join('')}</div><div class="pal"><b>Enfeites: escolha um. Toque no bolo.</b>${TOP.map((x,i)=>`<button class="tp${i===D.tool?' on':''}${isOwn('t'+i)?'':' locked'}" data-id="t${i}">${x[0]}${lk('t'+i)}</button>`).join('')}</div>`;
  }else{const n=S.nail,xs=[78,128,178,228];
-  $('stage').innerHTML=`<svg id="sv" viewBox="0 0 300 260"><defs><pattern id="gl" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.6" fill="#fff"/><circle cx="8" cy="7" r="1.1" fill="#ffd23f"/></pattern></defs><ellipse cx="153" cy="205" rx="112" ry="56" fill="#b8835a"/>${xs.map(x=>`<rect x="${x-25}" y="70" width="50" height="120" rx="25" fill="#b8835a"/><ellipse cx="${x}" cy="150" rx="13" ry="10" fill="#ff9cc4" opacity=".8"/>`).join('')}<ellipse cx="153" cy="212" rx="38" ry="24" fill="#ff9cc4" opacity=".8"/>${xs.map((x,i)=>`<g class="nail" data-n="${i}" style="cursor:pointer"><ellipse cx="${x}" cy="78" rx="19" ry="24" fill="${n.c[i]}" stroke="#7a4a2a" stroke-width="3"/>${n.g[i]?`<ellipse cx="${x}" cy="78" rx="19" ry="24" fill="url(#gl)"/>`:''}${n.s[i]?`<text x="${x}" y="80" font-size="20" text-anchor="middle" dominant-baseline="central">${n.s[i]}</text>`:''}</g>`).join('')}</svg>`;
+  $('stage').innerHTML=nailSVG(n,1);
   $('dctl').innerHTML=`<div class="pal"><b>Esmalte: escolha a cor. Toque na unha.</b>${NC.map((x,i)=>`<button class="sw${D.mode==='c'&&i===D.col?' on':''}${isOwn('n'+i)?'':' locked'}" data-id="n${i}" style="background:${x[0]}" aria-label="cor ${i+1}">${lk('n'+i)}</button>`).join('')}</div><div class="pal"><b>Brilho e adesivos</b><button class="tp${D.mode==='g'?' on':''}${isOwn('g')?'':' locked'}" data-id="g">✨${lk('g')}</button>${NS.map((x,i)=>`<button class="tp${D.mode==='s'&&i===D.tool?' on':''}${isOwn('s'+i)?'':' locked'}" data-id="s${i}">${x[0]}${lk('s'+i)}</button>`).join('')}</div>`;
  }}
 function choose(id){const k=id[0],i=+id.slice(1);
@@ -327,8 +336,15 @@ $('stage').addEventListener('click',e=>{const sv=$('sv');if(!sv)return;
   snd(D.mode==='c'?'paint':'place');save();drawDeco()}});
 $('dundo').onclick=()=>{if(D.k==='cake'&&S.cake.t.length){S.cake.t.pop();save();drawDeco()}};
 $('dnew').onclick=()=>{if(D.k==='cake')S.cake={m:0,c:0,t:[]};else S.nail={c:['#f5e6d6','#f5e6d6','#f5e6d6','#f5e6d6'],g:[0,0,0,0],s:['','','','']};save();drawDeco()};
-$('dok').onclick=()=>{confetti();snd('win');dmsg(D.k==='cake'?pick(['A Capi adorou o bolo!','Que bolo lindo!','Hum, que delícia!']):pick(['Que unhas lindas!','A Capi está maravilhosa!','Ficou um arraso!']))};
+$('dok').onclick=()=>{confetti();snd('win');S.gal=S.gal||{cake:[],nail:[]};S.gal[D.k].unshift({d:Date.now(),v:JSON.parse(JSON.stringify(D.k==='cake'?S.cake:S.nail))});S.gal[D.k]=S.gal[D.k].slice(0,5);save();dmsg((D.k==='cake'?pick(['A Capi adorou o bolo!','Que bolo lindo!','Hum, que delícia!']):pick(['Que unhas lindas!','A Capi está maravilhosa!','Ficou um arraso!']))+' Salvo na galeria!')};
 $('dback').onclick=home;
+function gallery(){const g=S.gal||{cake:[],nail:[]};const dt=x=>{const d=new Date(x.d);return d.getDate()+'/'+(d.getMonth()+1)};
+ $('gcake').innerHTML=g.cake.length?g.cake.map((x,i)=>`<button class="gi" data-k="cake" data-i="${i}">${cakeSVG(x.v)}${dt(x)}</button>`).join(''):'<p class="gempty">Nenhum bolo ainda. Toque em Pronto! quando terminar um.</p>';
+ $('gnail').innerHTML=g.nail.length?g.nail.map((x,i)=>`<button class="gi" data-k="nail" data-i="${i}">${nailSVG(x.v)}${dt(x)}</button>`).join(''):'<p class="gempty">Nenhuma unha ainda. Toque em Pronto! quando terminar.</p>';
+ show('gal')}
+$('goGal').onclick=()=>{snd('tap');gallery()};$('gback').onclick=home;
+document.getElementById('gal').addEventListener('click',e=>{const b=e.target.closest('.gi');if(!b)return;const it=S.gal[b.dataset.k][+b.dataset.i];if(!it)return;S[b.dataset.k]=JSON.parse(JSON.stringify(it.v));save();deco(b.dataset.k)});
+
 
 
 document.addEventListener('click',e=>{if(e.target.closest('.sndb')){S.mute=!S.mute;save();sndTxt();snd('tap')}});sndTxt();
