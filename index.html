@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Capi"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#ffc2dc">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Confeitaria da Capi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#ffc2dc;--bg2:#ffa9cd;--ink:#4a2234;--card:#fff6ee;--sh:#f0bcd2;--hot:#ff3d8b;--hot2:#d42a6e;--ok:#1d9a6b;--brown:#a8744a}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#4a1833;--bg2:#3a1128;--ink:#fff}}
+:root[data-theme=dark]{--bg:#4a1833;--bg2:#3a1128;--ink:#fff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:radial-gradient(circle,rgba(255,255,255,.35) 0 3px,transparent 4px) 0 0/44px 44px,linear-gradient(var(--bg),var(--bg2));color:var(--ink);font:17px/1.45 "Baloo 2",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font:inherit;cursor:pointer;border:0;border-radius:22px;min-height:48px;touch-action:manipulation;color:inherit}
+button:focus-visible,input:focus-visible{outline:4px solid var(--hot);outline-offset:3px}
+.scr{display:none;max-width:800px;margin:0 auto;padding:14px 16px 48px}.scr.on{display:block}
+h1{font-size:clamp(32px,7vw,50px);line-height:1.05;margin:6px 0;font-weight:800}
+h2{font-size:26px;line-height:1.1;margin:22px 0 10px}
+.card{background:var(--card);color:#4a2234;border-radius:28px;padding:18px;box-shadow:0 8px 0 var(--sh)}
+.btn{background:var(--hot);color:#fff;padding:8px 24px;font-weight:700;font-size:20px;box-shadow:0 5px 0 var(--hot2)}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--hot2)}
+.ghost{background:rgba(255,255,255,.55);color:#4a2234;padding:4px 18px;font-weight:700}
+.mor{background:#fff;color:#4a2234;border-radius:999px;padding:2px 14px;font-weight:800;font-size:20px;white-space:nowrap}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.hint{outline:5px dashed var(--ok);outline-offset:3px}
+.capi{display:block;width:100%;height:auto}
+.hop{animation:hop .5s}@keyframes hop{40%{transform:translateY(-14px) rotate(-4deg)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<p id="err" style="display:none;background:#fff;color:#b00;padding:12px;border-radius:12px;margin:12px"></p>
+<script>window.addEventListener('error',function(e){var p=document.getElementById('err');if(p){p.style.display='block';p.textContent='Erro: '+(e.message||'desconhecido')}});</script>
+
+<template id="capiT"><svg class="capi" viewBox="0 0 220 170" aria-hidden="true"><ellipse cx="120" cy="112" rx="82" ry="46" fill="#a8744a"/><rect x="58" y="128" width="22" height="34" rx="10" fill="#8a5a35"/><rect x="160" y="128" width="22" height="34" rx="10" fill="#8a5a35"/><rect x="18" y="38" width="100" height="74" rx="34" fill="#b8835a"/><rect x="10" y="66" width="50" height="44" rx="20" fill="#9a6a43"/><ellipse cx="22" cy="80" rx="3.5" ry="5" fill="#3b2414"/><path d="M26 98q9 7 18 0" stroke="#3b2414" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="68" cy="66" r="6" fill="#2a1a10"/><circle cx="70" cy="64" r="2" fill="#fff"/><ellipse cx="72" cy="88" rx="9" ry="6" fill="#ff8fbd" opacity=".75"/><ellipse cx="102" cy="40" rx="10" ry="8" fill="#8a5a35"/><path d="M84 30l-17-11v22zM84 30l17-11v22z" fill="#ff3d8b"/><circle cx="84" cy="30" r="6" fill="#ff7ab0"/></svg></template>
+
+<section id="hello" class="scr on">
+<style>#hello{text-align:center;padding-top:4vh}#hello .cw{max-width:260px;margin:0 auto}#hello .card{max-width:440px;margin:16px auto}#nm{font:inherit;font-size:24px;width:100%;padding:8px 16px;border-radius:18px;border:3px solid var(--sh);margin:10px 0 16px;text-align:center;color:#4a2234;background:#fff}</style>
+<div class="cw" data-capi></div>
+<h1>Confeitaria da Capi</h1>
+<p style="margin:0">Ajude a Capi a fazer bolos!</p>
+<form class="card" id="nf"><label for="nm" style="font-size:22px;font-weight:700">Qual é o seu nome, confeiteira?</label><input id="nm" maxlength="20" autocomplete="off"><button class="btn" type="submit">Entrar na confeitaria</button></form>
+</section>
+
+<section id="home" class="scr">
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px;align-items:center}
+.fun{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.fun button{background:var(--hot);color:#fff;font-size:22px;font-weight:800;padding:14px 10px;min-height:96px;box-shadow:0 6px 0 var(--hot2);line-height:1.1}
+.fun button span{display:block;font-size:40px}
+.mis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px}
+.mi{width:100%;text-align:left;background:var(--card);color:#4a2234;padding:14px 16px;box-shadow:0 6px 0 var(--sh);display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center}
+.mi b{display:grid;place-items:center;height:64px;border-radius:18px;background:var(--c);color:#fff;font-size:22px;font-weight:800;line-height:1}
+.mi span{font-size:20px;font-weight:800;line-height:1.1}.mi small{display:block;font-size:15px;color:#7a5566}
+.parents{margin-top:30px;background:rgba(255,255,255,.4);color:#4a2234;border-radius:20px;padding:12px 18px}
+.parents summary{cursor:pointer;font-weight:700;min-height:32px}
+.parents table{width:100%;border-collapse:collapse;margin:10px 0}.parents td,.parents th{text-align:left;padding:4px 6px;border-bottom:1px solid rgba(74,34,52,.2)}
+@media(max-width:520px){.hero{grid-template-columns:1fr 1.6fr}}
+</style>
+<div class="hero"><div data-capi></div><div><h1 id="hi">Oi!</h1><p style="margin:0 0 8px">Faça missões. Ganhe moranguinhos. Use na cozinha e no salão.</p><span class="mor" id="mor1"></span> <button class="ghost sndb"></button> <button class="ghost" id="newg">Novo jogo</button></div></div>
+<div class="fun"><button id="goCake"></button><button id="goNail"></button></div><p id="lockmsg" style="font-weight:800;font-size:20px;margin:10px 0 0"></p>
+<h2>Missões da confeitaria</h2>
+<div class="mis" id="mis"></div>
+<details class="parents"><summary>Para os adultos</summary>
+<p>Cada missão tem 5 perguntas, uns 2 minutos. O nível sobe depois de 3 acertos seguidos de primeira e desce depois de 2 perguntas seguidas com erro, sem avisar a criança. Os comandos aparecem escritos, sem voz. Os sons são suaves e podem ser desligados no botão Som. Os moranguinhos só entram quando ela termina a missão (2 por acerto de primeira, 1 na segunda tentativa, mais 3 de bônus). Eles funcionam como moedinhas: cada cor, massa, cobertura, enfeite, brilho ou adesivo começa trancado e é desbloqueado para sempre com 3 a 6 moranguinhos. Só uma cor e um enfeite de cada vêm liberados. A cozinha e o salão abrem depois da primeira missão completa. O progresso fica salvo só neste aparelho.</p>
+<table><thead><tr><th>Missão</th><th>Nível</th><th>Rodadas</th></tr></thead><tbody id="ptab"></tbody></table>
+<p id="ptot"></p>
+<button class="ghost" id="rst">Recomeçar do zero</button> <span id="rstc"></span>
+</details>
+</section>
+
+<section id="play" class="scr">
+<style>
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between;margin-bottom:10px}
+.stars{display:flex;gap:6px}.stars i{width:28px;height:28px;background:rgba(255,255,255,.6);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.stars i.f{background:var(--hot)}
+.badge{background:rgba(255,255,255,.55);color:#4a2234;border-radius:14px;padding:2px 12px;font-weight:700}
+.pcapi{width:110px;margin:-6px auto 4px}
+#qtop{text-align:center;min-height:110px}
+.cmd{font-size:clamp(28px,7vw,38px);font-weight:800;text-align:center;margin:0 0 6px;line-height:1.15}
+.hintt{text-align:center;font-size:24px;font-weight:700;color:#c2186b;margin:6px 0 0}.hintt:empty{display:none}
+.pic{font-size:clamp(90px,24vw,140px);line-height:1.15}
+.word{font-size:clamp(56px,16vw,92px);font-weight:800;letter-spacing:.04em;line-height:1.15}
+.tools{display:flex;gap:10px;justify-content:center;margin:12px 0 4px;flex-wrap:wrap}
+.tools button{background:#fff;color:#4a2234;padding:4px 18px;font-weight:700;box-shadow:0 4px 0 var(--sh)}
+#opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:14px;margin-top:16px}
+#opts.chips{display:flex;flex-wrap:wrap;justify-content:center}
+.opt{background:#fff;color:#4a2234;min-height:110px;font-size:54px;font-weight:800;line-height:1.1;box-shadow:0 6px 0 var(--sh)}
+.opt.no{opacity:.35;animation:shake .4s}
+.opt.yes{background:var(--ok);color:#fff;box-shadow:0 6px 0 #146b4a}
+.shk{animation:shake .4s}@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.nums{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding-top:10px}
+.nums span{min-width:84px;padding:4px 10px;border-radius:18px;background:#fff;font-size:50px;font-weight:800;box-shadow:0 5px 0 var(--sh)}
+.nums span.q{background:var(--hot);color:#fff;box-shadow:0 5px 0 var(--hot2)}
+.slots{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;min-height:80px;padding:10px;margin-top:8px;border-radius:18px;background:#fff;border:3px dashed var(--sh)}
+.chip{background:#fff;color:#4a2234;font-size:32px;font-weight:700;padding:6px 20px;min-height:64px;box-shadow:0 5px 0 var(--sh)}
+.chip.used{visibility:hidden}
+.slots .chip{display:inline-flex;align-items:center;border-radius:18px;box-shadow:none;background:var(--hot);color:#fff}
+.tower{flex-direction:column-reverse;flex-wrap:nowrap;gap:4px;background:transparent;border:0;min-height:0}
+.tower .chip{justify-content:center;width:var(--w);border-radius:14px;background:repeating-linear-gradient(0deg,#ff8cbc 0 10px,#fff6ee 10px 13px);color:#4a2234;font-weight:800}
+.plate{width:min(100%,320px);height:14px;margin:0 auto;border-radius:50%;background:#fff;box-shadow:0 4px 0 var(--sh)}
+.sent{font-size:clamp(30px,8vw,44px);font-weight:800}
+.bri{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:flex-end;min-height:100px;padding-top:6px}
+.cx{display:grid;grid-template-columns:repeat(5,15px);gap:4px;padding:7px;background:#ff8cbc;border-radius:10px;box-shadow:0 4px 0 var(--hot2)}
+.cx i,.b1{display:block;width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#8a5a3a,#3b2014);box-shadow:0 0 0 2px #fff6ee}
+.b1{width:24px;height:24px}
+#fb{position:fixed;left:50%;top:16px;transform:translate(-50%,-160%);background:var(--ok);color:#fff;font-size:28px;font-weight:800;padding:6px 26px;border-radius:999px;transition:transform .25s;z-index:5;white-space:nowrap}
+#fb.on{transform:translate(-50%,0)}#fb.soft{background:var(--hot)}
+</style>
+<div class="bar"><button class="ghost" id="back">Início</button><button class="ghost sndb"></button><div class="stars" id="stars"></div><span class="badge" id="lvb">Nível 1</span></div>
+<div class="pcapi" id="pcapi" data-capi></div>
+<div class="card"><p class="cmd" id="cmd"></p><div id="qtop"></div><p class="hintt" id="hintt"></p><div class="tools"><button id="help">Ajuda</button></div><div id="opts"></div></div>
+</section>
+<div id="fb" role="status"></div>
+<div id="modal" style="display:none;position:fixed;inset:0;z-index:9;background:rgba(74,34,52,.55);place-items:center;padding:20px"><div class="card" style="max-width:420px;text-align:center"><p style="font-size:24px;font-weight:800;margin:0 0 6px">Começar do zero?</p><p style="margin:0 0 16px">Apaga o nome, os níveis, os moranguinhos, os desbloqueios, o bolo e as unhas.</p><div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><button class="btn" id="mYes">Sim, começar do zero</button><button class="ghost" id="mNo" style="background:#f0bcd2">Cancelar</button></div></div></div>
+
+<section id="win" class="scr">
+<style>#win{text-align:center;padding-top:3vh}#win .cw{max-width:220px;margin:0 auto}.conf{position:fixed;top:-24px;width:12px;height:18px;border-radius:3px;animation:fall 2.6s linear forwards;z-index:4;pointer-events:none}@keyframes fall{to{transform:translateY(112vh) rotate(720deg)}}#win .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:20px}</style>
+<div class="cw hop" data-capi></div>
+<h1 id="wt">Missão cumprida!</h1>
+<div class="card" style="max-width:520px;margin:12px auto 0"><p id="wmsg" style="font-size:24px;margin:0;font-weight:800"></p><p id="wextra" style="margin:6px 0 0;font-weight:700;font-size:19px"></p></div>
+<div class="row"><button class="btn" id="wcake">Decorar bolo</button><button class="btn" id="wnail">Pintar unhas</button><button class="ghost" id="again">Outra missão igual</button><button class="ghost" id="whome">Início</button></div>
+</section>
+
+<section id="deco" class="scr">
+<style>
+.stage{background:var(--card);border-radius:28px;box-shadow:0 8px 0 var(--sh);padding:8px;margin-top:10px}
+.stage svg{display:block;width:100%;height:auto;max-height:58vh;touch-action:manipulation}
+.pal{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+.pal b{width:100%;font-size:18px;margin-top:4px}
+.sw{width:52px;height:52px;border-radius:50%;box-shadow:0 0 0 3px #fff,0 4px 0 var(--sh);min-height:0}
+.sw.on{box-shadow:0 0 0 4px var(--hot),0 4px 0 var(--sh)}
+.tp{width:56px;height:56px;border-radius:16px;background:#fff;font-size:32px;min-height:0;box-shadow:0 4px 0 var(--sh)}
+.tp.on{outline:4px solid var(--hot)}
+.dmsg{min-height:28px;font-weight:700;margin:8px 0 0;font-size:19px}.dmsg .btn,.dmsg .ghost{min-height:40px;padding:2px 16px;font-size:18px}
+.sw,.tp{position:relative}.locked{opacity:.75}.lk{position:absolute;right:-8px;bottom:-8px;background:#4a2234;color:#fff;font-size:13px;font-weight:800;border-radius:999px;padding:0 6px;line-height:22px;white-space:nowrap}
+.drow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+</style>
+<div class="top"><button class="ghost" id="dback">Início</button><h1 id="dt" style="font-size:clamp(28px,6vw,40px)">Cozinha da Capi</h1><span class="mor" id="mor2"></span></div>
+<div class="stage" id="stage"></div>
+<p class="dmsg" id="dmsg"></p>
+<div id="dctl"></div>
+<div class="drow"><button class="btn" id="dok">Pronto!</button><button class="ghost" id="dnew">Começar de novo</button><button class="ghost" id="dundo">Desfazer</button></div>
+</section>
+
+<script>
+{
+const $=s=>document.getElementById(s);
+const K='capiLN_v1';
+const fresh=()=>({name:'',lv:{},st:{},miss:{},rounds:{},mor:0,own:[],day:'',today:0,cake:{m:0,c:0,t:[]},nail:{c:['#f5e6d6','#f5e6d6','#f5e6d6','#f5e6d6'],g:[0,0,0,0],s:['','','','']}});
+let S=fresh();
+try{const r=localStorage.getItem(K);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const rnd=n=>Math.floor(Math.random()*n);
+const pick=a=>a[rnd(a.length)];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const capi=$('capiT').innerHTML;
+document.querySelectorAll('[data-capi]').forEach(el=>el.innerHTML=capi);
+const hop=el=>{el.classList.remove('hop');void el.offsetWidth;el.classList.add('hop')};
+
+let voice=null;
+const pv=()=>{try{const v=speechSynthesis.getVoices();voice=v.find(x=>/pt[-_]BR/i.test(x.lang))||v.find(x=>/^pt/i.test(x.lang))||null}catch(e){}};
+try{pv();speechSynthesis.onvoiceschanged=pv}catch(e){}
+function say(t,rate){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';if(voice)u.voice=voice;u.rate=rate||.9;u.pitch=1.15;speechSynthesis.speak(u)}catch(e){}}
+let ac=null;
+function ctx(){ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac}
+function note(f,t,d,type,vol,f2){const a=ctx(),o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.05)}
+function noise(t,d,vol){const a=ctx(),b=a.createBuffer(1,Math.floor(a.sampleRate*d),a.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/c.length);const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();f.type='bandpass';f.frequency.value=2600;f.Q.value=.7;g.gain.value=vol;s.buffer=b;s.connect(f);f.connect(g);g.connect(a.destination);s.start(t)}
+function snd(k,n){if(S.mute)return;try{const t=ctx().currentTime+.01;
+ if(k==='tap')note(720,t,.12,'sine',.045,540);
+ else if(k==='step')note(587*Math.pow(1.122,n||0),t,.3,'triangle',.06);
+ else if(k==='ok')[659,784,1047].forEach((f,i)=>{note(f,t+i*.09,.55,'triangle',.06);note(f*2,t+i*.09,.3,'sine',.012)});
+ else if(k==='soft'){note(392,t,.25,'sine',.045);note(330,t+.16,.35,'sine',.04)}
+ else if(k==='win'){[523,659,784,1047,1319].forEach((f,i)=>note(f,t+i*.11,.8,'triangle',.05));[2093,2637,3136].forEach((f,i)=>note(f,t+.62+i*.07,.4,'sine',.018))}
+ else if(k==='buy')[1319,1568,2093,2637].forEach((f,i)=>note(f,t+i*.06,.4,'sine',.03));
+ else if(k==='place')note(640,t,.2,'sine',.06,300);
+ else if(k==='paint')noise(t,.25,.1);
+}catch(e){}}
+const sndTxt=()=>document.querySelectorAll('.sndb').forEach(b=>b.textContent=S.mute?'Som: desligado':'Som: ligado');
+const morTxt=()=>{const t=`🍓 ${S.mor}`;$('mor1').textContent=t;$('mor2').textContent=t};
+
+const W=[['gato','🐱',1],['bola','⚽',1],['pato','🦆',1],['sapo','🐸',1],['dado','🎲',1],['lua','🌙',1],['rato','🐭',1],['vaca','🐮',1],['bolo','🎂',1],['uva','🍇',1],['ovo','🥚',1],['casa','🏠',1],['mala','🧳',1],['bota','👢',1],['pipa','🪁',1],['sol','☀️',1],['mel','🍯',1],['leite','🥛',1],
+['macaco','🐒',2],['banana','🍌',2],['cavalo','🐴',2],['tomate','🍅',2],['batata','🥔',2],['sapato','👞',2],['pipoca','🍿',2],['camelo','🐫',2],['menina','👧',2],['abacaxi','🍍',2],['coroa','👑',2],['panela','🍲',2],
+['flor','🌸',3],['peixe','🐟',3],['abelha','🐝',3],['coelho','🐰',3],['livro','📖',3],['trem','🚂',3],['cobra','🐍',3],['galinha','🐔',3],['estrela','⭐',3],['morango','🍓',3],['sorvete','🍦',3],['chave','🔑',3],['bombom','🍫',3],['urso','🐻',3],['árvore','🌳',3],['cachorro','🐶',3],['ovelha','🐑',3],['batom','💄',3]];
+const FR={1:['a capi come','eu amo bolo','o bolo é rosa','a capi nada','a bola rola','o pato nada'],
+2:['a capi faz bolo','eu gosto de uva','a unha é rosa','a capi come uva','o forno está quente','meu bolo é lindo'],
+3:['a capi pintou a unha','a capivara faz um bolo','eu vou pintar as unhas','a capi nada no rio','o sorvete é de morango','o bolo tem uma vela']};
+const LET='abcdefgjlmnoprstuvz'.split('');
+const CONF={p:'b',b:'p',t:'d',d:'t',f:'v',v:'f',m:'n',n:'m',c:'g',g:'c',s:'z',z:'s'};
+const first=w=>w.normalize('NFD')[0];
+
+let R=null,lock=false;
+const lv=id=>S.lv[id]||1;
+function wpick(l,f){const ok=x=>(!f||f(x))&&!R.used.has(x[0]);let a=W.filter(w=>w[2]===l&&ok(w));if(!a.length||Math.random()<.3)a=W.filter(w=>w[2]<=l&&ok(w));if(!a.length)a=W.filter(w=>w[2]<=l&&(!f||f(w)));return pick(a)}
+
+const G={
+sons:{n:'Letrinhas do forno',d:'Com que letra começa?',m:'b?',c:'#ff5c9a',make(l){
+ const w=wpick(l,x=>!/^c[hei]/.test(x[0]));const a=first(w[0]);
+ const ds=shuf(LET.filter(x=>x!==a&&x!==CONF[a])).slice(0,l);
+ if(l===3&&CONF[a])ds[0]=CONF[a];
+ return{key:w[0],cmd:'Com que letra começa?',help:()=>'A palavra é: ?'+w[0].slice(1),top:`<div class="pic">${w[1]}</div>`,opts:shuf([{h:a,ok:1},...ds.map(x=>({h:x}))])}}},
+ler:{n:'Cardápio da Capi',d:'Leia e ache o desenho',m:'ler',c:'#c2569b',make(l){
+ const w=wpick(l);let pool=shuf(W.filter(x=>x!==w));
+ if(l===3)pool=shuf(pool.filter(x=>first(x[0])===first(w[0]))).concat(pool);
+ const ds=[...new Set(pool)].slice(0,l);
+ return{key:w[0],cmd:'Leia. Toque no desenho.',help:h=>h===1?`Começa com a letra ${first(w[0])}.`:'Leia uma letra de cada vez.',top:`<div class="word">${w[0]}</div>`,opts:shuf([{h:w[1],ok:1},...ds.map(x=>({h:x[1]}))])}}},
+frase:{n:'Receita de frases',d:'Monte a frase',m:'abc',c:'#9b5de5',type:'order',make(l){
+ const s=pick(FR[l].filter(x=>!R.used.has(x)))||pick(FR[l]);const ws=s.split(' ');let sh;do{sh=shuf(ws)}while(sh.join(' ')===s);
+ return{key:s,cmd:'Monte a frase.',help:h=>'Começa assim: '+ws.slice(0,Math.min(h,ws.length-1)).join(' ')+' ...',order:ws,chips:sh,done:`<div class="sent">${s[0].toUpperCase()+s.slice(1)}.</div>`}}},
+viz:{n:'Fila do caixa',d:'Antes e depois',m:'7_9',c:'#ff8a3d',make(l){
+ const mx=[0,20,50,100][l];const b=2+rnd(mx-2);const k=rnd(3);const tri=[b-1,b,b+1];const ans=tri[k];
+ const c=[...new Set(shuf([ans+1,ans-1,ans+2,ans-2,ans+10,ans-10]))].filter(x=>x!==ans&&x>=0&&x<=mx+1);
+ return{key:''+b+k,cmd:'Que número falta?',help:()=>[`Que número vem antes do ${b}?`,`Que número vem depois do ${b-1}?`,`Que número vem depois do ${b}?`][k],
+  top:`<div class="nums">${tri.map((x,i)=>i===k?'<span class="q">?</span>':`<span>${x}</span>`).join('')}</div>`,opts:shuf([{h:ans,ok:1},...c.slice(0,l).map(x=>({h:x}))])}}},
+dez:{n:'Caixinhas de brigadeiro',d:'Dezenas e unidades',m:'10',c:'#8a5a3a',make(l){
+ const mx=[0,29,59,99][l];const n=11+rnd(mx-10);const t=Math.floor(n/10),u=n%10,sw=u*10+t;
+ const c=[...new Set([n+10,n-10,n+1,n-1])].filter(x=>x!==n&&x!==sw&&x>0&&x<=99);
+ const ds=l===1?shuf(c).slice(0,1):(u&&u!==t?[sw]:[]).concat(shuf(c)).slice(0,2);
+ const box='<span class="cx">'+'<i></i>'.repeat(10)+'</span>';
+ return{key:''+n,cmd:'Quantos brigadeiros?',help:()=>`Cada caixa tem 10. São ${t} caixa${t>1?'s':''} e ${u} solto${u===1?'':'s'}.`,
+  top:`<div class="bri">${box.repeat(t)}${'<i class="b1"></i>'.repeat(u)}</div>`,opts:shuf([{h:n,ok:1},...ds.map(x=>({h:x}))])}}},
+ordem:{n:'Torre de bolo',d:'Do maior para o menor',m:'321',c:'#e83e8c',type:'order',tower:1,make(l){
+ const mx=[0,20,50,100][l],k=l+2;const st=new Set();while(st.size<k)st.add(1+rnd(mx));const arr=[...st];const ord=arr.slice().sort((a,b)=>b-a);
+ return{key:arr.join(),cmd:'Toque do maior para o menor.',order:ord,chips:shuf(arr)}}}
+};
+
+function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0)}
+function stars(){$('stars').innerHTML=[0,1,2,3,4].map(i=>`<i class="${i<R.i?'f':''}"></i>`).join('')}
+let ft;function fb(t,s){const f=$('fb');f.textContent=t;f.classList.toggle('soft',!!s);f.classList.add('on');clearTimeout(ft);ft=setTimeout(()=>f.classList.remove('on'),1400)}
+
+function start(id){snd('tap');R={id,i:0,used:new Set(),up:false,got:0};nextQ()}
+function nextQ(){
+ if(R.i>=5)return win();
+ const g=G[R.id];let q,t=0;do{q=g.make(lv(R.id));t++}while(R.used.has(q.key)&&t<10);R.used.add(q.key);
+ q.tries=0;q.pos=0;R.q=q;lock=false;
+ $('lvb').textContent='Nível '+lv(R.id);stars();
+ const o=$('opts');
+ if(g.type==='order'){$('qtop').innerHTML=(q.top||'')+`<div class="slots${g.tower?' tower':''}" id="slots"></div>`+(g.tower?'<div class="plate"></div>':'');o.className='chips';o.innerHTML=q.chips.map((v,i)=>`<button class="chip" data-i="${i}">${esc(v)}</button>`).join('')}
+ else{$('qtop').innerHTML=q.top;o.className='';o.innerHTML=q.opts.map((x,i)=>`<button class="opt" data-i="${i}">${x.h}</button>`).join('')}
+ $('cmd').textContent=q.cmd;$('hintt').textContent='';q.h=0;show('play');
+}
+function missed(){const id=R.id;S.st[id]=0;S.miss[id]=(S.miss[id]||0)+1;if(S.miss[id]>=2&&lv(id)>1){S.lv[id]=lv(id)-1;S.miss[id]=0}}
+function good(firstTry){
+ const id=R.id,m=pick(['Isso!','Muito bem!','Arrasou!','Que delícia!','Mandou bem!']);snd('ok');fb(m);hop($('pcapi'));
+ R.got+=firstTry?2:1;
+ if(firstTry){S.st[id]=(S.st[id]||0)+1;S.miss[id]=0;if(S.st[id]>=3&&lv(id)<3){S.lv[id]=lv(id)+1;S.st[id]=0;R.up=true}}else missed();
+ save();R.i++;stars();setTimeout(nextQ,G[id].type==='order'?2300:1300)}
+function hintNext(){const q=R.q,b=[...$('opts').children];const i=q.chips.findIndex((v,j)=>String(v)===String(q.order[q.pos])&&!b[j].disabled);if(b[i])b[i].classList.add('hint')}
+
+$('opts').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b||lock||b.disabled)return;const q=R.q,g=G[R.id];
+ if(g.type==='order'){
+  const v=q.chips[+b.dataset.i];
+  if(String(v)===String(q.order[q.pos])){b.classList.add('used');b.classList.remove('hint');b.disabled=true;const c=document.createElement('span');c.className='chip';c.textContent=v;if(g.tower)c.style.setProperty('--w',(100-q.pos*(55/q.order.length))+'%');$('slots').appendChild(c);q.pos++;snd('step',q.pos-1);
+   if(q.pos===q.order.length){lock=true;if(q.done)$('slots').innerHTML=q.done;if(g.tower){const s=document.createElement('span');s.style.fontSize='40px';s.textContent='🍓';$('slots').appendChild(s)}q.ondone&&q.ondone();good(q.tries===0)}}
+  else{q.tries++;b.classList.remove('shk');void b.offsetWidth;b.classList.add('shk');snd('soft');fb('Quase!',1);if(q.tries>=3)hintNext()}
+  return}
+ const o=q.opts[+b.dataset.i];
+ if(o.ok){b.classList.add('yes');lock=true;good(q.tries===0)}
+ else{q.tries++;b.classList.add('no');b.disabled=true;snd('soft');
+  if(q.tries>=2){lock=true;const i=q.opts.findIndex(x=>x.ok);$('opts').children[i].classList.add('hint');fb('Olha, é este!',1);setTimeout(()=>{missed();save();R.i++;nextQ()},2300)}
+  else fb('Quase! Tente de novo.',1)}
+});
+$('help').onclick=()=>{if(!R)return;const q=R.q;q.h++;if(q.help)$('hintt').textContent=q.help(q.h);else{hintNext();$('hintt').textContent='Procure o maior que sobrou.'}};
+$('back').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}home()};
+
+function confetti(){const cs=['#ff3d8b','#ffd23f','#fff','#9b5de5','#ff8fbd'];for(let i=0;i<36;i++){const s=document.createElement('span');s.className='conf';s.style.left=rnd(100)+'vw';s.style.background=cs[i%5];s.style.animationDelay=(Math.random()*.8)+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),3600)}}
+function win(){
+ const id=R.id;S.rounds[id]=(S.rounds[id]||0)+1;const d=today();if(S.day!==d){S.day=d;S.today=0}S.today++;R.got+=3;S.mor+=R.got;save();
+ $('wt').textContent=S.name?`Arrasou, ${S.name}!`:'Arrasou!';
+ $('wmsg').textContent=`Você ganhou ${R.got} moranguinhos 🍓`;
+ let ex=R.up?`Você subiu para o nível ${lv(id)}!`:'';if(S.today===3)ex+=(ex?' ':'')+'Já são 3 missões hoje. Que tal uma pausa para brincar lá fora?';
+ $('wextra').textContent=ex;show('win');snd('win');confetti()}
+$('again').onclick=()=>start(R.id);$('whome').onclick=()=>home();$('wcake').onclick=()=>deco('cake');$('wnail').onclick=()=>deco('nail');
+
+function home(){
+ $('hi').textContent=S.name?`Oi, ${S.name}!`:'Oi!';morTxt();const lk=played()?'':'🔒';$('goCake').innerHTML=`<span>${lk||'🎂'}</span>Decorar bolo`;$('goNail').innerHTML=`<span>${lk||'💅'}</span>Pintar as unhas`;$('lockmsg').textContent='';
+ $('mis').innerHTML=Object.keys(G).map(id=>{const g=G[id],l=lv(id);return `<button class="mi" data-id="${id}" style="--c:${g.c}"><b>${esc(g.m)}</b><div><span>${g.n}</span><small>${g.d} · nível ${l} de 3</small></div></button>`}).join('');
+ $('ptab').innerHTML=Object.keys(G).map(id=>`<tr><td>${G[id].n}</td><td>${lv(id)}</td><td>${S.rounds[id]||0}</td></tr>`).join('');
+ $('ptot').textContent=`Moranguinhos: ${S.mor}. Missões hoje: ${S.day===today()?S.today:0}.`;$('rstc').innerHTML='';
+ show('home')}
+$('mis').addEventListener('click',e=>{const b=e.target.closest('.mi');if(b)start(b.dataset.id)});
+const played=()=>Object.values(S.rounds).some(n=>n>0);const tryDeco=k=>{if(!played()){$('lockmsg').textContent='Complete uma missão para abrir.';snd('soft');return}deco(k)};$('goCake').onclick=()=>tryDeco('cake');$('goNail').onclick=()=>tryDeco('nail');
+const openM=()=>{$('modal').style.display='grid';snd('tap')};$('rst').onclick=openM;$('newg').onclick=openM;$('mNo').onclick=()=>{$('modal').style.display='none'};$('mYes').onclick=()=>{S=fresh();save();$('nm').value='';$('modal').style.display='none';sndTxt();show('hello')};
+$('rstc').addEventListener('click',e=>{if(e.target.id==='rsy'){S=fresh();save();$('nm').value='';show('hello')}});
+$('nf').addEventListener('submit',e=>{e.preventDefault();S.name=$('nm').value.trim().slice(0,20);save();home()});
+
+/* decorar: moranguinhos desbloqueiam itens para sempre */
+const MASSA=[['Baunilha','#ffe2a8',0],['Chocolate','#7a4a2a',4],['Morango','#ff9cc4',4]];
+const COB=[['Rosa','#ff5c9a',0],['Branca','#fffaf5',3],['Chocolate','#5a3320',3],['Lilás','#c9a3ff',3],['Azul','#8fd3ff',3],['Amarela','#ffe066',3]];
+const TOP=[['🍓',0],['🍒',3],['🫐',3],['🍬',3],['🍭',4],['🌸',4],['⭐',4],['💖',4],['🕯️',5],['🍫',5]];
+const NC=[['#ff3d8b',0],['#ff9cc4',3],['#ffd1e3',3],['#c9a3ff',3],['#8fd3ff',3],['#ff4d4d',3],['#ffd23f',4],['#ffffff',4],['#1d9a6b',4]];
+const GL=6;
+const NS=[['⭐',4],['💖',4],['🌸',4],['✨',5],['🦋',5],['🍓',5]];
+const own=id=>(S.own||[]).includes(id);
+const price=id=>{const k=id[0],i=+id.slice(1);return k==='m'?MASSA[i][2]:k==='c'?COB[i][2]:k==='t'?TOP[i][1]:k==='n'?NC[i][1]:k==='s'?NS[i][1]:GL};
+const isOwn=id=>price(id)===0||own(id);
+let D={k:'cake',tool:0,mode:'c',col:0};
+function dmsg(t){$('dmsg').textContent=t}
+const lk=id=>isOwn(id)?'':`<span class="lk">🔒${price(id)}</span>`;
+function deco(k){D={k,tool:0,mode:'c',col:0,want:null};$('dundo').style.display=k==='cake'?'':'none';$('dt').textContent=k==='cake'?'Cozinha da Capi':'Salão da Capi';morTxt();dmsg('Toque no cadeado para desbloquear.');drawDeco();show('deco')}
+function drawDeco(){
+ if(D.k==='cake'){const c=S.cake,m=MASSA[c.m][1],cb=COB[c.c][1];
+  $('stage').innerHTML=`<svg id="sv" viewBox="0 0 300 260"><ellipse cx="150" cy="226" rx="135" ry="20" fill="#fff" stroke="#f0bcd2" stroke-width="3"/><rect x="50" y="110" width="200" height="112" rx="16" fill="${m}"/><rect x="50" y="162" width="200" height="12" fill="${cb}" opacity=".85"/><rect x="44" y="96" width="212" height="34" rx="17" fill="${cb}"/>${[70,104,148,190,232].map((x,i)=>`<ellipse cx="${x}" cy="${128+[8,14,6,16,9][i]/2}" rx="10" ry="${[8,14,6,16,9][i]}" fill="${cb}"/>`).join('')}${c.t.map(t=>`<text x="${t[1]}" y="${t[2]}" font-size="30" text-anchor="middle" dominant-baseline="central">${t[0]}</text>`).join('')}</svg>`;
+  $('dctl').innerHTML=`<div class="pal"><b>Massa</b>${MASSA.map((x,i)=>`<button class="sw${i===c.m?' on':''}${isOwn('m'+i)?'':' locked'}" data-id="m${i}" style="background:${x[1]}" aria-label="${x[0]}">${lk('m'+i)}</button>`).join('')}</div><div class="pal"><b>Cobertura</b>${COB.map((x,i)=>`<button class="sw${i===c.c?' on':''}${isOwn('c'+i)?'':' locked'}" data-id="c${i}" style="background:${x[1]}" aria-label="${x[0]}">${lk('c'+i)}</button>`).join('')}</div><div class="pal"><b>Enfeites: escolha um. Toque no bolo.</b>${TOP.map((x,i)=>`<button class="tp${i===D.tool?' on':''}${isOwn('t'+i)?'':' locked'}" data-id="t${i}">${x[0]}${lk('t'+i)}</button>`).join('')}</div>`;
+ }else{const n=S.nail,xs=[78,128,178,228];
+  $('stage').innerHTML=`<svg id="sv" viewBox="0 0 300 260"><defs><pattern id="gl" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.6" fill="#fff"/><circle cx="8" cy="7" r="1.1" fill="#ffd23f"/></pattern></defs><ellipse cx="153" cy="205" rx="112" ry="56" fill="#b8835a"/>${xs.map(x=>`<rect x="${x-25}" y="70" width="50" height="120" rx="25" fill="#b8835a"/><ellipse cx="${x}" cy="150" rx="13" ry="10" fill="#ff9cc4" opacity=".8"/>`).join('')}<ellipse cx="153" cy="212" rx="38" ry="24" fill="#ff9cc4" opacity=".8"/>${xs.map((x,i)=>`<g class="nail" data-n="${i}" style="cursor:pointer"><ellipse cx="${x}" cy="78" rx="19" ry="24" fill="${n.c[i]}" stroke="#7a4a2a" stroke-width="3"/>${n.g[i]?`<ellipse cx="${x}" cy="78" rx="19" ry="24" fill="url(#gl)"/>`:''}${n.s[i]?`<text x="${x}" y="80" font-size="20" text-anchor="middle" dominant-baseline="central">${n.s[i]}</text>`:''}</g>`).join('')}</svg>`;
+  $('dctl').innerHTML=`<div class="pal"><b>Esmalte: escolha a cor. Toque na unha.</b>${NC.map((x,i)=>`<button class="sw${D.mode==='c'&&i===D.col?' on':''}${isOwn('n'+i)?'':' locked'}" data-id="n${i}" style="background:${x[0]}" aria-label="cor ${i+1}">${lk('n'+i)}</button>`).join('')}</div><div class="pal"><b>Brilho e adesivos</b><button class="tp${D.mode==='g'?' on':''}${isOwn('g')?'':' locked'}" data-id="g">✨${lk('g')}</button>${NS.map((x,i)=>`<button class="tp${D.mode==='s'&&i===D.tool?' on':''}${isOwn('s'+i)?'':' locked'}" data-id="s${i}">${x[0]}${lk('s'+i)}</button>`).join('')}</div>`;
+ }}
+function choose(id){const k=id[0],i=+id.slice(1);
+ if(k==='m')S.cake.m=i;else if(k==='c')S.cake.c=i;else if(k==='t')D.tool=i;else if(k==='n'){D.mode='c';D.col=i}else if(k==='g')D.mode='g';else{D.mode='s';D.tool=i}
+ snd('tap');save();drawDeco()}
+$('dctl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!b.dataset.id)return;const id=b.dataset.id;
+ if(isOwn(id))return choose(id);
+ const p=price(id);D.want=id;
+ if(S.mor<p){$('dmsg').textContent=`Custa 🍓${p}. Faltam ${p-S.mor}. Faça uma missão!`;snd('soft');return}
+ $('dmsg').innerHTML=`Desbloquear por 🍓${p}? <button class="btn" id="buyY">Sim</button> <button class="ghost" id="buyN">Não</button>`});
+$('dmsg').addEventListener('click',e=>{const t=e.target.id;if(t==='buyN'){D.want=null;dmsg('');return}
+ if(t==='buyY'&&D.want){const id=D.want,p=price(id);if(S.mor<p)return;S.mor-=p;S.own=(S.own||[]).concat(id);D.want=null;morTxt();snd('buy');confetti();dmsg('Desbloqueado! É seu para sempre.');choose(id)}});
+$('stage').addEventListener('click',e=>{const sv=$('sv');if(!sv)return;
+ if(D.k==='cake'){const r=sv.getBoundingClientRect(),x=(e.clientX-r.left)*300/r.width,y=(e.clientY-r.top)*260/r.height;if(y>235)return;
+  S.cake.t.push([TOP[D.tool][0],Math.round(x),Math.round(y)]);snd('place');save();drawDeco()}
+ else{const g=e.target.closest('.nail');if(!g)return;const i=+g.dataset.n,n=S.nail;
+  if(D.mode==='c')n.c[i]=NC[D.col][0];else if(D.mode==='g')n.g[i]=n.g[i]?0:1;else n.s[i]=n.s[i]===NS[D.tool][0]?'':NS[D.tool][0];
+  snd(D.mode==='c'?'paint':'place');save();drawDeco()}});
+$('dundo').onclick=()=>{if(D.k==='cake'&&S.cake.t.length){S.cake.t.pop();save();drawDeco()}};
+$('dnew').onclick=()=>{if(D.k==='cake')S.cake={m:0,c:0,t:[]};else S.nail={c:['#f5e6d6','#f5e6d6','#f5e6d6','#f5e6d6'],g:[0,0,0,0],s:['','','','']};save();drawDeco()};
+$('dok').onclick=()=>{confetti();snd('win');dmsg(D.k==='cake'?pick(['A Capi adorou o bolo!','Que bolo lindo!','Hum, que delícia!']):pick(['Que unhas lindas!','A Capi está maravilhosa!','Ficou um arraso!']))};
+$('dback').onclick=home;
+
+
+document.addEventListener('click',e=>{if(e.target.closest('.sndb')){S.mute=!S.mute;save();sndTxt();snd('tap')}});sndTxt();
+if(S.name)home();else show('hello');
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});</script>
+</body></html>
