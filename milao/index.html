@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bingo Milão"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#fff8ec">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Bingo de Milão</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--g:#0f8a4b;--r:#d7263d;--cream:#fff8ec;--ink:#2b2233;--gold:#f3b922;--sh:#ead9bd}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--cream);color:var(--ink);font:18px/1.45 "Baloo 2",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font:inherit;cursor:pointer;border:0;border-radius:20px;min-height:48px;touch-action:manipulation;color:inherit}
+button:focus-visible,input:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
+.wrap{max-width:760px;margin:0 auto;padding:0 14px 48px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<p id="err" style="display:none;background:#fff;color:#b00;padding:12px;border-radius:12px;margin:12px"></p>
+<script>window.addEventListener('error',function(e){var p=document.getElementById('err');if(p){p.style.display='block';p.textContent='Erro: '+(e.message||'desconhecido')}});</script>
+
+<header>
+<style>
+header{background:linear-gradient(90deg,var(--g) 0 33.3%,#fff 33.3% 66.6%,var(--r) 66.6%);padding:6px 0 0}
+.hb{background:var(--cream);border-radius:28px 28px 0 0;max-width:760px;margin:0 auto;padding:14px 16px 4px;display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:10px;align-items:center}
+h1{font-size:clamp(34px,8vw,52px);line-height:1.02;margin:0;font-weight:800}
+h1 span{color:var(--r)}
+.hb p{margin:4px 0 0}
+</style>
+<div class="hb"><div><h1>Bingo de <span>Milão</span></h1><p>Viu? Marca! Toque num quadrado para saber a história.</p></div><div id="heroDuomo"></div></div>
+</header>
+
+<main class="wrap">
+<style>
+.pls{display:flex;gap:10px;margin:14px 0 10px;flex-wrap:wrap}
+.pl{flex:1 1 140px;background:#fff;border:4px solid transparent;box-shadow:0 5px 0 var(--sh);font-weight:800;font-size:20px;padding:6px 12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 8px;text-align:left;line-height:1.15}
+.pl.on{border-color:var(--pc)}
+.pl i{font-style:normal;background:var(--pc);color:#fff;border-radius:999px;padding:0 10px;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.sq{position:relative;background:#fff;border-radius:18px;box-shadow:0 5px 0 var(--sh);padding:6px 4px 8px;min-height:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.sq .ic{font-size:clamp(30px,8vw,44px);line-height:1;height:46px;display:grid;place-items:center}
+.sq .ic svg{height:46px;width:auto}
+.sq b{font-size:clamp(12px,3.2vw,16px);line-height:1.1;text-align:center}
+.sq.done{background:#fffbe6}
+.sq.done::after{content:"✔";position:absolute;inset:0;display:grid;place-items:center;font-size:58px;color:var(--pc);opacity:.85;text-shadow:0 2px 0 #fff;animation:stamp .35s}
+.sq.win{box-shadow:0 0 0 4px var(--gold),0 5px 0 var(--sh)}
+@keyframes stamp{0%{transform:scale(2.2);opacity:0}}
+.score{display:flex;justify-content:space-between;align-items:center;margin:12px 2px 0;font-weight:700;flex-wrap:wrap;gap:8px}
+.adults{margin-top:26px;background:#fff;border-radius:18px;padding:10px 16px;box-shadow:0 5px 0 var(--sh)}
+.adults summary{font-weight:700;cursor:pointer;min-height:32px}
+.ghost{background:var(--cream);border:2px solid var(--sh);padding:4px 14px;font-weight:700;min-height:44px}
+</style>
+<div class="pls" id="pls"></div>
+<div class="grid" id="grid"></div>
+<div class="score"><span id="score"></span><button class="ghost" id="snd"></button></div>
+<details class="adults"><summary>Para os adultos</summary>
+<p>Cada jogadora tem sua cartela. Toque no nome para trocar de jogadora, e no lápis para mudar o nome. Os quadrados abrem uma história curta com curiosidade e desafio, e o botão Ouvir lê em voz alta. Bingo é completar uma linha, coluna ou diagonal. As ilustrações são desenhos simples, não fotos. Tudo fica salvo só neste aparelho e funciona sem internet.</p>
+<button class="ghost" id="rst">Limpar a cartela da jogadora atual</button> <span id="rstc"></span>
+</details>
+</main>
+
+<div id="md" role="dialog" aria-modal="true" style="display:none">
+<style>
+#md{position:fixed;inset:0;z-index:8;background:rgba(43,34,51,.55);overflow-y:auto;padding:16px}
+.mc{max-width:560px;margin:0 auto;background:#fff;border-radius:28px;overflow:hidden;box-shadow:0 10px 0 rgba(0,0,0,.15)}
+.ill{height:210px;display:grid;place-items:center;font-size:96px;line-height:1;position:relative;overflow:hidden}
+.ill svg{height:190px;width:auto;max-width:100%}
+.ill .e2{display:flex;gap:6px;align-items:flex-end}
+.mb{padding:14px 18px 18px}
+.mb h2{font-size:30px;line-height:1.1;margin:0 0 8px}
+.mb p{margin:0 0 10px}
+.box{border-radius:16px;padding:8px 12px;margin:0 0 10px}
+.cur{background:#fff3cf}.des{background:#e6f6ec}
+.box b{display:block;font-size:15px}
+.mrow{display:flex;gap:10px;flex-wrap:wrap}
+.big{flex:1 1 140px;font-weight:800;font-size:20px;padding:8px 14px}
+.seen{background:var(--g);color:#fff;box-shadow:0 5px 0 #0a6136}
+.seen.un{background:#eee;color:var(--ink);box-shadow:0 5px 0 #ccc}
+.hear{background:var(--gold);box-shadow:0 5px 0 #c28f0f}
+.cls{background:#f2ebe0}
+</style>
+<div class="mc"><div class="ill" id="ill"></div><div class="mb"><h2 id="mt"></h2><p id="ms"></p><div class="box cur"><b>Curiosidade</b><span id="mcur"></span></div><div class="box des"><b>Desafio</b><span id="mdes"></span></div>
+<div class="mrow"><button class="big seen" id="mseen"></button><button class="big hear" id="mhear">🔊 Ouvir</button><button class="big cls" id="mcls">Fechar</button></div></div></div>
+</div>
+
+<div id="bingo" style="display:none">
+<style>#bingo{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:rgba(255,248,236,.85);text-align:center;padding:20px}#bingo b{display:block;font-size:clamp(64px,20vw,120px);line-height:1;color:var(--r);text-shadow:4px 4px 0 var(--g);animation:pop .6s}#bingo p{font-size:24px;font-weight:800;margin:10px 0 16px}@keyframes pop{0%{transform:scale(0) rotate(-20deg)}70%{transform:scale(1.15)}}.conf{position:fixed;top:-24px;width:12px;height:18px;border-radius:3px;animation:fall 2.6s linear forwards;z-index:10;pointer-events:none}@keyframes fall{to{transform:translateY(112vh) rotate(720deg)}}</style>
+<div><b id="bt">BINGO!</b><p id="bp"></p><button class="big seen" id="bok" style="max-width:260px;width:100%">Oba!</button></div>
+</div>
+<div id="nmd" style="display:none;position:fixed;inset:0;z-index:9;background:rgba(43,34,51,.55);place-items:center;padding:20px"><form class="mc" id="nf" style="padding:18px;text-align:center;width:100%;max-width:380px"><label for="nmi" style="font-weight:800;font-size:22px">Nome da jogadora</label><input id="nmi" maxlength="16" autocomplete="off" style="font:inherit;font-size:22px;width:100%;margin:10px 0 14px;padding:8px 12px;border-radius:14px;border:3px solid var(--sh);text-align:center"><button class="big seen" type="submit" style="width:100%">Salvar</button></form></div>
+
+<script>
+{
+const $=s=>document.getElementById(s);
+const K='bingoMilao_v1';
+let S={cur:0,mute:false,p:[{n:'Jogadora 1',c:'#e0457b',d:[],lines:[]},{n:'Jogadora 2',c:'#7a4bd1',d:[],lines:[]}]};
+try{const r=localStorage.getItem(K);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const rnd=n=>Math.floor(Math.random()*n);
+
+/* ilustrações */
+const SV={
+duomo:`<svg viewBox="0 0 200 150"><rect x="20" y="70" width="160" height="70" fill="#f6e3e3"/><path d="M20 70L100 30 180 70z" fill="#f2d4d4"/>${Array.from({length:13},(_,i)=>`<path d="M${24+i*12.7} ${i%3?62:40}l-3 ${i%3?10:32}h6z" fill="#e9c7c7"/><circle cx="${24+i*12.7}" cy="${i%3?60:38}" r="2" fill="#d9b2b2"/>`).join('')}<path d="M100 4l-3 30h6z" fill="#e9c7c7"/><circle cx="100" cy="6" r="4" fill="#f3b922"/><path d="M88 140v-34a12 12 0 0 1 24 0v34z" fill="#c9a0a0"/><path d="M46 140v-24a7 7 0 0 1 14 0v24zM140 140v-24a7 7 0 0 1 14 0v24z" fill="#d7b0b0"/><circle cx="100" cy="84" r="9" fill="#9fc3e6" stroke="#d7b0b0" stroke-width="3"/></svg>`,
+madonnina:`<svg viewBox="0 0 120 160"><path d="M60 150l-8-60h16z" fill="#e9c7c7"/><path d="M60 92c-10 0-14-6-14-20 0-14 6-30 14-30s14 16 14 30c0 14-4 20-14 20z" fill="#f3b922"/><circle cx="60" cy="34" r="8" fill="#f3b922"/><path d="M40 52l-14-8M80 52l14-8" stroke="#f3b922" stroke-width="5" stroke-linecap="round"/>${[0,1,2,3,4,5,6,7].map(i=>`<path d="M60 34l${Math.cos(i*.785)*18} ${Math.sin(i*.785)*18}" stroke="#ffe27a" stroke-width="2"/>`).join('')}</svg>`,
+sub:`<svg viewBox="0 0 220 120"><rect x="0" y="80" width="220" height="40" fill="#7cc4e6"/><ellipse cx="110" cy="70" rx="90" ry="26" fill="#5b6b7a"/><rect x="92" y="28" width="34" height="30" rx="6" fill="#4a5866"/><rect x="104" y="10" width="4" height="20" fill="#4a5866"/><rect x="104" y="10" width="14" height="4" fill="#4a5866"/>${[60,90,130,160].map(x=>`<circle cx="${x}" cy="70" r="6" fill="#bfe6ff" stroke="#3a4652" stroke-width="2"/>`).join('')}<path d="M20 70l-14-12v24z" fill="#4a5866"/></svg>`,
+panettone:`<svg viewBox="0 0 160 140"><ellipse cx="80" cy="128" rx="66" ry="8" fill="#e8d5b5"/><rect x="28" y="66" width="104" height="60" rx="6" fill="#d9a441"/><rect x="28" y="66" width="104" height="16" fill="#f4e6c8"/><path d="M24 70c0-40 22-56 56-56s56 16 56 56z" fill="#8a4f1d"/><path d="M40 52c10-6 22-2 30 2M88 34c12-2 24 4 30 12" stroke="#a8682e" stroke-width="4" fill="none"/>${[[48,98],[70,110],[96,96],[114,112],[60,88]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="#7a2e3a"/>`).join('')}</svg>`,
+risotto:`<svg viewBox="0 0 180 120"><ellipse cx="90" cy="80" rx="84" ry="30" fill="#fff" stroke="#e5d7c3" stroke-width="4"/><ellipse cx="90" cy="74" rx="58" ry="18" fill="#f6c932"/>${Array.from({length:28},(_,i)=>`<ellipse cx="${46+(i*29)%90}" cy="${64+(i*7)%20}" rx="4" ry="2" fill="#fbe07a"/>`).join('')}<path d="M70 66c4-8 10-8 14 0M100 70c4-8 10-8 14 0" stroke="#d98b1a" stroke-width="3" fill="none"/></svg>`
+};
+const scene=(bg,inner)=>({bg,inner});
+const B=[
+{id:'duomo',t:'Duomo',ic:SV.duomo,ill:scene('linear-gradient(#bfe3ff,#fff)',SV.duomo),
+ s:'Essa catedral gigante é feita de mármore branco e rosado. Ela demorou quase 600 anos para ficar pronta! Começaram a construir em 1386, e os últimos detalhes só ficaram prontos há uns 60 anos.',
+ c:'O Duomo tem mais de 3.400 estátuas! É uma das igrejas com mais estátuas do mundo.',d:'Ache uma estátua engraçada na frente do Duomo e imite a pose dela.'},
+{id:'madonnina',t:'Madonnina',ic:SV.madonnina,ill:scene('linear-gradient(#ffd6a8,#bfe3ff)',SV.madonnina),
+ s:'Lá no ponto mais alto do Duomo tem uma estátua dourada de Nossa Senhora. Os milaneses chamam de Madonnina. Lá de baixo ela parece pequena, mas tem mais de 4 metros, mais que duas pessoas adultas uma em cima da outra!',
+ c:'Por muito tempo, nenhum prédio podia ser mais alto que ela. Quando fizeram um arranha-céu maior, colocaram uma cópia da Madonnina lá em cima, para ela continuar sendo a mais alta.',d:'Procure o brilho dourado lá no alto do Duomo.'},
+{id:'terracos',t:'Telhado do Duomo',ic:'⛰️',ill:scene('linear-gradient(#9fd0ff,#e8f5ff)',SV.duomo+'<span style="position:absolute;bottom:6px;right:16px;font-size:60px">🏔️</span>'),
+ s:'Dá para subir no telhado do Duomo e passear entre as torrezinhas de mármore, que se chamam pináculos. São 135! Lá de cima dá para ver a cidade inteira.',
+ c:'Em dia bem limpo, do telhado dá para ver as montanhas dos Alpes, cheias de neve.',d:'Conte quantos pináculos você consegue ver de um lugar só.'},
+{id:'galleria',t:'Touro da sorte',ic:'🐂',ill:scene('linear-gradient(#fff1c9,#ffe08a)','<div class="e2"><span>🐂</span><span style="font-size:60px">✨</span></div>'),
+ s:'A Galleria Vittorio Emanuele II é como uma rua com teto de vidro, cheia de lojas e luzes. Os milaneses chamam de "sala de estar de Milão". Ela foi inaugurada há mais de 150 anos.',
+ c:'No chão tem um mosaico de um touro. A tradição diz que quem gira três vezes com o calcanhar em cima dele tem sorte e volta para Milão!',d:'Ache o touro no chão e dê as três voltinhas!'},
+{id:'leonardo',t:'Leonardo da Vinci',ic:'🎨',ill:scene('linear-gradient(#f3e3c3,#e7cfa0)','<div class="e2"><span>🎨</span><span style="font-size:64px">🪶</span><span style="font-size:30px;font-weight:800;color:#6b4a1f;transform:scaleX(-1)">Leonardo</span></div>'),
+ s:'Leonardo foi pintor, inventor e cientista. Ele morou em Milão por quase 20 anos e pintou aqui um quadro famoso, a Última Ceia. Ele desenhou máquinas de voar centenas de anos antes de existirem aviões!',
+ c:'Leonardo escrevia de trás para frente, como num espelho. Para ler as anotações dele, é preciso um espelho!',d:'Escreva seu nome de trás para frente. E ache a estátua do Leonardo na praça em frente ao Teatro alla Scala.'},
+{id:'sub',t:'Submarino',ic:'⚓',ill:scene('linear-gradient(#cdeeff,#7cc4e6)',SV.sub),
+ s:'No Museu da Ciência e Tecnologia, que tem o nome de Leonardo da Vinci, tem um submarino de verdade, o Enrico Toti, que já navegou pelo mar. Também tem trens antigos, um navio e maquetes das invenções do Leonardo.',
+ c:'Para chegar ao museu, o submarino atravessou as ruas da cidade em cima de um caminhão gigante!',d:'Ache a maquete de uma máquina voadora do Leonardo.'},
+{id:'castelo',t:'Castelo',ic:'🏰',ill:scene('linear-gradient(#cfe8ff,#f4e0c8)','<span>🏰</span>'),
+ s:'O Castello Sforzesco é um castelo de verdade, com torres, muralhas e fosso! Foi a casa da família Sforza, que mandava em Milão há mais de 500 anos. Leonardo da Vinci trabalhou para eles.',
+ c:'Numa sala do castelo, Leonardo pintou o teto como se fosse uma floresta, com galhos de árvores entrelaçados.',d:'Conte quantas torres o castelo tem na frente.'},
+{id:'parque',t:'Parque e Arco',ic:'🌳',ill:scene('linear-gradient(#cfefff,#c8ecc0)','<div class="e2"><span>🌳</span><span style="font-size:72px">🐎</span><span>🌳</span></div>'),
+ s:'Atrás do castelo fica o Parque Sempione, enorme e ótimo para correr. No fim dele tem o Arco da Paz, um arco gigante de pedra com estátuas de cavalos lá em cima.',
+ c:'No parque tem a Torre Branca, uma torre de metal de 108 metros. Dizem que ela foi feita um pouquinho mais baixa que a Madonnina, para não passar a altura dela!',d:'Ache os cavalos no alto do Arco da Paz.'},
+{id:'navigli',t:'Canais',ic:'🛶',ill:scene('linear-gradient(#ffd9b3,#7cc4e6)','<div class="e2"><span>🛶</span><span style="font-size:64px">🌉</span></div>'),
+ s:'Milão tem canais de água, os Navigli! Antigamente, barcos levavam por eles o mármore usado para construir o Duomo. Hoje tem restaurantes e luzinhas na beira da água.',
+ c:'Leonardo da Vinci estudou as comportas dos canais: portas que sobem e descem a água para os barcos passarem.',d:'Procure uma ponte sobre o canal e conte quantas você vê.'},
+{id:'natal',t:'Vila de Natal',ic:'🎄',ill:scene('linear-gradient(#1f3b63,#3a5f8f)','<div class="e2"><span>🎄</span><span style="font-size:64px">⛸️</span><span style="font-size:50px">✨</span></div>'),
+ s:'No fim do ano, um jardim de Milão vira uma vila de Natal, com casinhas de madeira, luzes e pista de patinação no gelo.',
+ c:'Na Itália, quem traz presentes no dia 6 de janeiro é a Befana, uma bruxinha boazinha que voa de vassoura e deixa doces para as crianças — e carvão de açúcar para as levadas!',d:'Ache a maior árvore de Natal da vila.'},
+{id:'gelato',t:'Gelato',ic:'🍨',ill:scene('linear-gradient(#ffe0ef,#fff)','<span>🍨</span>'),
+ s:'Gelato é o sorvete italiano. Ele é mais cremoso e tem menos ar que o sorvete comum, por isso o sabor fica mais forte. Na Itália, a sorveteria se chama gelateria.',
+ c:'O sabor stracciatella, de creme com raspinhas de chocolate, foi inventado pertinho de Milão, na cidade de Bérgamo, em 1961.',d:'Peça em italiano: "Un gelato, per favore!"'},
+{id:'pizza',t:'Pizza',ic:'🍕',ill:scene('linear-gradient(90deg,#c8f0d4 0 33%,#fff 33% 66%,#ffd0d6 66%)','<span>🍕</span>'),
+ s:'A pizza nasceu em Nápoles, no sul da Itália, mas é amada no país inteiro. Na Itália, cada pessoa costuma pedir uma pizza inteira só para ela!',
+ c:'Conta a história que a pizza Margherita foi feita para a rainha Margherita, com as cores da bandeira italiana: vermelho do tomate, branco da muçarela e verde do manjericão.',d:'Ache as três cores da bandeira na sua pizza.'},
+{id:'panettone',t:'Panettone',ic:SV.panettone,ill:scene('linear-gradient(#ffe9c4,#fff)',SV.panettone),
+ s:'O panettone nasceu em Milão! É um pão doce e fofinho, com frutinhas e uvas-passas, que os italianos comem no Natal.',
+ c:'Uma lenda conta que um ajudante de cozinha chamado Toni salvou uma festa fazendo esse pão. Por isso ficou o nome "pan del Toni", o pão do Toni.',d:'Prove um pedacinho de panettone em Milão.'},
+{id:'risotto',t:'Risoto amarelo',ic:SV.risotto,ill:scene('linear-gradient(#fff6cf,#fff)',SV.risotto),
+ s:'O risoto à milanesa é um arroz cremoso e amarelinho, o prato mais famoso de Milão. A cor vem do açafrão, um tempero feito de uma florzinha.',
+ c:'Uma lenda diz que um ajudante que pintava os vitrais do Duomo usava açafrão para deixar o vidro amarelo, e jogou um pouco no arroz de um casamento. Todo mundo amou!',d:'Ache um risoto amarelo no cardápio.'},
+{id:'bonde',t:'Bonde',ic:'🚋',ill:scene('linear-gradient(#ffe2c2,#ffd08a)','<span>🚋</span>'),
+ s:'Pelas ruas de Milão passam bondes, trens que andam em trilhos no meio da rua. Alguns são laranjas e de madeira, bem antigos.',
+ c:'Alguns bondes que ainda circulam são de 1928, quase 100 anos! São chamados de "Ventotto", que quer dizer vinte e oito.',d:'Escute o "dlin-dlin" do sino do bonde.'},
+{id:'metro',t:'Metrô colorido',ic:'🚇',ill:scene('linear-gradient(90deg,#e4342f 0 20%,#2e9b4e 20% 40%,#f2c12e 40% 60%,#9b6bc7 60% 80%,#1f6fc0 80%)','<span style="background:#fff;border-radius:30px;padding:10px 20px">🚇</span>'),
+ s:'Cada linha do metrô de Milão tem uma cor: vermelha, verde, amarela, lilás e azul. A linha azul é a mais nova e vai até o aeroporto de Linate.',
+ c:'A linha lilás e a linha azul funcionam sem motorista. O trem anda sozinho!',d:'Diga a cor de cada linha que vocês usarem.'}
+];
+$('heroDuomo').innerHTML=SV.duomo;
+
+/* voz e sons */
+let vPT=null;const pv=()=>{try{const v=speechSynthesis.getVoices();vPT=v.find(x=>/pt[-_]BR/i.test(x.lang))||v.find(x=>/^pt/i.test(x.lang))||null}catch(e){}};
+try{pv();speechSynthesis.onvoiceschanged=pv}catch(e){}
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';if(vPT)u.voice=vPT;u.rate=.92;speechSynthesis.speak(u)}catch(e){}}
+let ac=null;
+function note(f,t,d,vol){const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d+.05)}
+function snd(k){if(S.mute)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const t=ac.currentTime+.01;
+ if(k==='tap')note(700,t,.12,.04);else if(k==='ok')[659,784,1047].forEach((f,i)=>note(f,t+i*.09,.5,.06));else if(k==='un')note(392,t,.25,.04);
+ else if(k==='bingo')[523,659,784,1047,1319,1568].forEach((f,i)=>note(f,t+i*.1,.8,.05))}catch(e){}}
+
+const P=()=>S.p[S.cur];
+const LINES=[...[0,1,2,3].map(r=>[0,1,2,3].map(c=>r*4+c)),...[0,1,2,3].map(c=>[0,1,2,3].map(r=>r*4+c)),[0,5,10,15],[3,6,9,12]];
+function draw(){
+ const p=P();document.documentElement.style.setProperty('--pc',p.c);
+ $('pls').innerHTML=S.p.map((x,i)=>`<button class="pl${i===S.cur?' on':''}" data-p="${i}" style="--pc:${x.c}"><span class="pn"></span><span><i>${x.d.length}/16</i> <span data-ed="${i}" aria-label="mudar nome">✏️</span></span></button>`).join('');
+ [...$('pls').querySelectorAll('.pn')].forEach((el,i)=>el.textContent=S.p[i].n);
+ const won=new Set(LINES.filter(L=>L.every(i=>p.d.includes(B[i].id))).flat());
+ $('grid').innerHTML=B.map((b,i)=>`<button class="sq${p.d.includes(b.id)?' done':''}${won.has(i)?' win':''}" data-i="${i}"><span class="ic">${b.ic}</span><b>${b.t}</b></button>`).join('');
+ const nl=LINES.filter(L=>L.every(i=>p.d.includes(B[i].id))).length;
+ $('score').textContent=`${p.d.length} de 16 marcados · ${nl} bingo${nl===1?'':'s'}`;
+ $('snd').textContent=S.mute?'🔇 Som':'🔈 Som';
+}
+$('pls').addEventListener('click',e=>{const ed=e.target.closest('[data-ed]');const b=e.target.closest('.pl');if(!b)return;
+ if(ed){S.cur=+ed.dataset.ed;$('nmi').value=P().n;$('nmd').style.display='grid';$('nmi').focus();return}
+ S.cur=+b.dataset.p;save();snd('tap');draw()});
+$('nf').addEventListener('submit',e=>{e.preventDefault();const v=$('nmi').value.trim();if(v)P().n=v.slice(0,16);save();$('nmd').style.display='none';draw()});
+$('nmd').addEventListener('click',e=>{if(e.target.id==='nmd')$('nmd').style.display='none'});
+
+let open=-1;
+function modal(i){open=i;const b=B[i];$('ill').style.background=b.ill.bg;$('ill').innerHTML=b.ill.inner;$('mt').textContent=b.t;$('ms').textContent=b.s;$('mcur').textContent=b.c;$('mdes').textContent=b.d;seenBtn();$('md').style.display='block';$('md').scrollTop=0;snd('tap')}
+function seenBtn(){const has=P().d.includes(B[open].id);const el=$('mseen');el.textContent=has?'✔ Já vi! (desmarcar)':'Eu vi! ✔';el.classList.toggle('un',has)}
+$('grid').addEventListener('click',e=>{const b=e.target.closest('.sq');if(b)modal(+b.dataset.i)});
+$('mhear').onclick=()=>{const b=B[open];say(`${b.t}. ${b.s} Curiosidade: ${b.c} Desafio: ${b.d}`)};
+const closeM=()=>{$('md').style.display='none';try{speechSynthesis.cancel()}catch(e){}};
+$('mcls').onclick=closeM;$('md').addEventListener('click',e=>{if(e.target.id==='md')closeM()});
+function confetti(){const cs=['#0f8a4b','#fff','#d7263d','#f3b922'];for(let i=0;i<40;i++){const s=document.createElement('span');s.className='conf';s.style.left=rnd(100)+'vw';s.style.background=cs[i%4];s.style.animationDelay=(Math.random()*.8)+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),3600)}}
+$('mseen').onclick=()=>{const p=P(),id=B[open].id;
+ if(p.d.includes(id)){p.d=p.d.filter(x=>x!==id);snd('un')}else{p.d.push(id);snd('ok')}
+ const now=LINES.map(L=>L.join()).filter((k,j)=>LINES[j].every(i=>p.d.includes(B[i].id)));
+ const fresh=now.filter(k=>!p.lines.includes(k));p.lines=now;save();seenBtn();draw();
+ if(fresh.length){closeM();const full=p.d.length===16;$('bt').textContent=full?'CARTELA CHEIA!':'BINGO!';$('bp').textContent=full?`${p.n} viu tudo em Milão! Bravissima!`:`Parabéns, ${p.n}! Brava!`;$('bingo').style.display='grid';snd('bingo');confetti();say(full?`Cartela cheia! ${p.n} viu tudo! Bravíssima!`:`Bingo! Parabéns, ${p.n}!`)}};
+$('bok').onclick=()=>{$('bingo').style.display='none'};
+$('snd').onclick=()=>{S.mute=!S.mute;save();draw();snd('tap')};
+$('rst').onclick=()=>{$('rstc').innerHTML=`Limpar a cartela de <b></b>? <button class="ghost" id="rsy">Sim</button>`;$('rstc').querySelector('b').textContent=P().n};
+$('rstc').addEventListener('click',e=>{if(e.target.id==='rsy'){P().d=[];P().lines=[];save();$('rstc').textContent='';draw()}});
+draw();
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});</script>
+</body></html>
