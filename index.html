@@ -59,6 +59,22 @@ h2{font-size:26px;line-height:1.1;margin:22px 0 10px}
 </style>
 <div class="hero"><div data-capi></div><div><h1 id="hi">Oi!</h1><p style="margin:0 0 8px">Faça missões. Ganhe moranguinhos. Use na cozinha e no salão.</p><span class="mor" id="mor1"></span> <button class="ghost sndb"></button> <button class="ghost" id="newg">Novo jogo</button></div></div>
 <div class="fun"><button id="goCake"></button><button id="goNail"></button><button id="goGal" style="grid-column:1/-1;min-height:64px;background:#c2569b">🖼️ Galeria</button></div><p id="lockmsg" style="font-weight:800;font-size:20px;margin:10px 0 0"></p>
+<style>
+.wk{background:linear-gradient(135deg,#fff0f6,#ffd6e8);border:4px dashed #ff5c9a;border-radius:26px;padding:14px 16px;margin:18px 0 6px;color:#4a2234;box-shadow:0 6px 0 rgba(194,86,155,.35)}
+.wk h2{margin:0 0 4px;font-size:clamp(24px,6vw,30px)}
+.wk .wkt{font-size:20px;font-weight:800;margin:0 0 8px}
+.wk ol{list-style:none;padding:0;margin:0 0 10px;display:grid;gap:6px}
+.wk li{display:flex;gap:10px;align-items:center;font-size:20px;font-weight:700;background:rgba(255,255,255,.7);border-radius:16px;padding:6px 12px}
+.wk li i{font-style:normal;font-size:24px;width:30px;text-align:center}
+.wk li.ok{opacity:.65;text-decoration:line-through}
+.wk .wkp{font-size:18px;font-weight:700;margin:0 0 10px}
+.wk .wkb{display:flex;gap:10px;flex-wrap:wrap}
+.wk .wkgo{background:#ff3d8b;color:#fff;font-size:22px;font-weight:800;padding:10px 22px;box-shadow:0 5px 0 #c2186b}
+.wk .wkhear{background:#fff;color:#4a2234;font-size:22px;padding:10px 16px;box-shadow:0 5px 0 #f0bcd2}
+.wk.done{border-style:solid;background:linear-gradient(135deg,#fff7d6,#ffd6e8)}
+.story{font-size:clamp(24px,6vw,32px);font-weight:700;line-height:1.35;background:#fff;border-radius:20px;padding:12px 16px;margin:0 auto 6px;max-width:620px;text-align:left;color:#4a2234}
+</style>
+<div class="wk" id="wk"></div>
 <h2>Missões da confeitaria</h2>
 <div class="mis" id="mis"></div>
 <details class="parents"><summary>Para os adultos</summary>
@@ -346,6 +362,70 @@ $('goGal').onclick=()=>{snd('tap');gallery()};$('gback').onclick=home;
 document.getElementById('gal').addEventListener('click',e=>{const b=e.target.closest('.gi');if(!b)return;const it=S.gal[b.dataset.k][+b.dataset.i];if(!it)return;S[b.dataset.k]=JSON.parse(JSON.stringify(it.v));save();deco(b.dataset.k)});
 
 
+
+/*SEMANA-INICIO*/
+/* Missão da semana. Só este bloco muda toda segunda. Sem nomes nem dados pessoais aqui (site público). */
+const WEEK={
+ id:'2026-12-21',
+ titulo:'Letrinhas de Natal',
+ premio:{mor:3,item:'🎅',nome:'Papai Noel'},
+ passos:[
+  {g:'semana',n:1,t:'Faça Letrinhas de Natal.',ic:'🎄'},
+  {g:'sons',n:1,t:'Faça Letrinhas do forno.',ic:'b?'},
+  {deco:'cake',n:1,t:'Decore um bolo. Toque em Pronto!',ic:'🎂'}
+ ],
+ jogo:{n:'Letrinhas de Natal',d:'Com que letra começa?',m:'🎄',c:'#1d9a6b'},
+ /* perguntas da mais fácil para a mais difícil: o jogo usa as 2 primeiras e mais 3 sorteadas.
+    mostra: pic (desenho grande), word (palavra), story (texto). Ou use ordem:[...] para montar. */
+ perguntas:[
+  {cmd:'Com que letra começa?',mostra:'pic',top:'🔔',resp:'s',erradas:['m'],ajuda:'A palavra é: ?ino'},
+  {cmd:'Com que letra começa?',mostra:'pic',top:'🎂',resp:'b',erradas:['l'],ajuda:'A palavra é: ?olo'},
+  {cmd:'Com que letra começa?',mostra:'pic',top:'🎁',resp:'p',erradas:['r'],ajuda:'A palavra é: ?resente'},
+  {cmd:'Com que letra começa?',mostra:'pic',top:'⭐',resp:'e',erradas:['u'],ajuda:'A palavra é: ?strela'},
+  {cmd:'Com que letra começa?',mostra:'pic',top:'🕯️',resp:'v',erradas:['s'],ajuda:'A palavra é: ?ela'},
+  {cmd:'Com que letra começa?',mostra:'pic',top:'❄️',resp:'n',erradas:['l'],ajuda:'A palavra é: ?eve'},
+  {cmd:'Com que letra começa?',mostra:'pic',top:'🧦',resp:'m',erradas:['r'],ajuda:'A palavra é: ?eia'},
+  {cmd:'Com que letra começa?',mostra:'pic',top:'🦌',resp:'r',erradas:['g'],ajuda:'A palavra é: ?ena'},
+  {cmd:'Com que letra começa?',mostra:'pic',top:'🍬',resp:'d',erradas:['f'],ajuda:'A palavra é: ?oce'},
+  {cmd:'Com que letra começa?',mostra:'pic',top:'🎄',resp:'a',erradas:['o'],ajuda:'A palavra é: ?rvore'}
+ ]
+};
+/*SEMANA-FIM*/
+
+/* motor da Missão da semana (não muda toda semana) */
+const isoDay=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const wkOn=()=>typeof WEEK!=='undefined'&&isoDay()>=WEEK.id;
+const wkS=()=>{if(!S.wk||S.wk.id!==WEEK.id)S.wk={id:WEEK.id,c:{},got:0};return S.wk};
+const wkKey=p=>p.deco?'deco_'+p.deco:p.g;
+const wkDone=()=>WEEK.passos.every(p=>(wkS().c[wkKey(p)]||0)>=(p.n||1));
+const addX=e=>{if(!TOP.some(x=>x[0]===e))TOP.push([e,0]);if(!NS.some(x=>x[0]===e))NS.push([e,0])};
+(S.xtra||[]).forEach(addX);
+function wkCount(k){if(!wkOn())return '';const w=wkS();if(w.got)return '';
+ if(!WEEK.passos.some(p=>wkKey(p)===k))return '';
+ w.c[k]=(w.c[k]||0)+1;
+ if(!wkDone()){save();return ''}
+ w.got=1;S.mor+=WEEK.premio.mor;S.xtra=(S.xtra||[]).concat([WEEK.premio.item]);addX(WEEK.premio.item);save();
+ return WEEK.premio.item}
+G.semana=Object.assign({make(){
+  if(!R.list){const q=WEEK.perguntas;R.list=q.slice(0,2).concat(shuf(q.slice(2)).slice(0,3).sort((a,b)=>q.indexOf(a)-q.indexOf(b)))}
+  const p=R.list[R.i]||R.list[0];return wkQ(p,R.i)}},WEEK.jogo);
+
+function wkQ(p,i){G.semana.type=p.ordem?'order':undefined;
+ const top=p.top?(p.mostra==='word'?`<div class="word">${esc(p.top)}</div>`:p.mostra==='story'?`<div class="story">${esc(p.top)}</div>`:`<div class="pic">${esc(p.top)}</div>`):'';
+ if(p.ordem){let sh;do{sh=shuf(p.ordem)}while(sh.join(' ')===p.ordem.join(' ')&&p.ordem.length>1);
+  return{key:'w'+i,cmd:p.cmd,top,help:h=>p.ajuda||('Começa assim: '+p.ordem.slice(0,Math.min(h,p.ordem.length-1)).join(' ')+' ...'),order:p.ordem,chips:sh,done:p.frase?`<div class="sent">${esc(p.ordem.join(' ').replace(/^./,c=>c.toUpperCase()))}.</div>`:undefined}}
+ return{key:'w'+i,cmd:p.cmd,top,help:()=>p.ajuda||'Leia com calma.',opts:shuf([{h:esc(p.resp),ok:1},...p.erradas.map(x=>({h:esc(x)}))])}}
+function wkCard(){document.querySelectorAll('.mi[data-id="semana"]').forEach(b=>b.remove());const el=$('wk');if(typeof WEEK==='undefined'){el.style.display='none';return}el.style.display='';
+ if(!wkOn()){el.className='wk';el.innerHTML='<h2>⭐ Missão da semana</h2><p class="wkt">A primeira chega na segunda!</p>';return}
+ const w=wkS(),done=!!w.got;el.className='wk'+(done?' done':'');
+ el.innerHTML=`<h2>⭐ Missão da semana</h2><p class="wkt">${esc(WEEK.titulo)}</p><ol>${WEEK.passos.map(p=>{const ok=(w.c[wkKey(p)]||0)>=(p.n||1);return `<li class="${ok?'ok':''}"><i>${ok?'✅':esc(p.ic||'⭐')}</i>${esc(p.t)}</li>`}).join('')}</ol>`+
+ (done?`<p class="wkp">Missão completa! Você ganhou ${WEEK.premio.item}. Use no bolo e nas unhas.</p>`:`<p class="wkp">Prêmio: 🍓${WEEK.premio.mor} e ${WEEK.premio.item} ${esc(WEEK.premio.nome)}.</p>`)+
+ (done?'':'<div class="wkb"><button class="wkgo" id="wkgo">Começar</button></div>')}
+$('wk').addEventListener('click',e=>{if(e.target.closest('#wkgo'))start('semana')});
+{const _w=win;win=function(){const id=R.id;_w();const x=wkCount(id);if(x)$('wextra').textContent=`Missão da semana completa! Você ganhou ${WEEK.premio.mor} 🍓 e ${x}. `+$('wextra').textContent}}
+$('dok').addEventListener('click',()=>{const x=wkCount('deco_'+D.k);if(x){$('dmsg').textContent=`Missão da semana completa! Você ganhou ${WEEK.premio.mor} 🍓 e ${x}.`;morTxt();drawDeco()}});
+{const _s=show;show=function(id){_s(id);if(id==='home')wkCard()}}
+$('mYes').addEventListener('click',()=>location.reload());
 
 document.addEventListener('click',e=>{if(e.target.closest('.sndb')){S.mute=!S.mute;save();sndTxt();snd('tap')}});sndTxt();
 if(S.name)home();else show('hello');
