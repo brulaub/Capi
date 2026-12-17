@@ -40,6 +40,7 @@ h1 span{color:var(--r)}
 .sq{position:relative;background:#fff;border-radius:18px;box-shadow:0 5px 0 var(--sh);padding:6px 4px 8px;min-height:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .sq .ic{font-size:clamp(30px,8vw,44px);line-height:1;height:46px;display:grid;place-items:center}
 .sq .ic svg{height:46px;width:auto}
+.sq .ic{position:relative;width:100%;height:64px}.gph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:12px;background:#fff}
 .sq b{font-size:clamp(12px,3.2vw,16px);line-height:1.1;text-align:center}
 .sq.done{background:#fffbe6}
 .sq.done::after{content:"✔";position:absolute;inset:0;display:grid;place-items:center;font-size:58px;color:var(--pc);opacity:.85;text-shadow:0 2px 0 #fff;animation:stamp .35s}
@@ -54,7 +55,7 @@ h1 span{color:var(--r)}
 <div class="grid" id="grid"></div>
 <div class="score"><span id="score"></span><button class="ghost" id="snd"></button></div>
 <details class="adults"><summary>Para os adultos</summary>
-<p>Cada jogadora tem sua cartela. Toque no nome para trocar de jogadora, e no lápis para mudar o nome. Os quadrados abrem uma história curta com curiosidade e desafio, e o botão Ouvir lê em voz alta. Bingo é completar uma linha, coluna ou diagonal. As ilustrações são desenhos simples, não fotos. Tudo fica salvo só neste aparelho e funciona sem internet.</p>
+<p>Cada jogadora tem sua cartela. Toque no nome para trocar de jogadora, e no lápis para mudar o nome. Os quadrados abrem uma história curta com curiosidade e desafio, e o botão Ouvir lê em voz alta. Bingo é completar uma linha, coluna ou diagonal. As fotos são do Wikimedia Commons, de uso livre, com o crédito de cada fotógrafo. Elas ficam guardadas no celular depois de abrir o app uma vez com internet; sem foto, aparece um desenho no lugar. Tudo fica salvo só neste aparelho e funciona sem internet.</p>
 <button class="ghost" id="rst">Limpar a cartela da jogadora atual</button> <span id="rstc"></span>
 </details>
 </main>
@@ -63,7 +64,9 @@ h1 span{color:var(--r)}
 <style>
 #md{position:fixed;inset:0;z-index:8;background:rgba(43,34,51,.55);overflow-y:auto;padding:16px}
 .mc{max-width:560px;margin:0 auto;background:#fff;border-radius:28px;overflow:hidden;box-shadow:0 10px 0 rgba(0,0,0,.15)}
-.ill{height:210px;display:grid;place-items:center;font-size:96px;line-height:1;position:relative;overflow:hidden}
+.ill{height:240px;display:grid;place-items:center;font-size:96px;line-height:1;position:relative;overflow:hidden}
+.mph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cred{font-size:13px;color:#7a6f80;margin:-4px 0 8px!important}.cred a{color:inherit}
 .ill svg{height:190px;width:auto;max-width:100%}
 .ill .e2{display:flex;gap:6px;align-items:flex-end}
 .mb{padding:14px 18px 18px}
@@ -79,7 +82,7 @@ h1 span{color:var(--r)}
 .hear{background:var(--gold);box-shadow:0 5px 0 #c28f0f}
 .cls{background:#f2ebe0}
 </style>
-<div class="mc"><div class="ill" id="ill"></div><div class="mb"><h2 id="mt"></h2><p id="ms"></p><div class="box cur"><b>Curiosidade</b><span id="mcur"></span></div><div class="box des"><b>Desafio</b><span id="mdes"></span></div>
+<div class="mc"><div class="ill" id="ill"></div><div class="mb"><h2 id="mt"></h2><p class="cred" id="mcred"></p><p id="ms"></p><div class="box cur"><b>Curiosidade</b><span id="mcur"></span></div><div class="box des"><b>Desafio</b><span id="mdes"></span></div>
 <div class="mrow"><button class="big seen" id="mseen"></button><button class="big hear" id="mhear">🔊 Ouvir</button><button class="big cls" id="mcls">Fechar</button></div></div></div>
 </div>
 
@@ -135,9 +138,9 @@ const B=[
 {id:'navigli',t:'Canais',ic:'🛶',ill:scene('linear-gradient(#ffd9b3,#7cc4e6)','<div class="e2"><span>🛶</span><span style="font-size:64px">🌉</span></div>'),
  s:'Milão tem canais de água, os Navigli! Antigamente, barcos levavam por eles o mármore usado para construir o Duomo. Hoje tem restaurantes e luzinhas na beira da água.',
  c:'Leonardo da Vinci estudou as comportas dos canais: portas que sobem e descem a água para os barcos passarem.',d:'Procure uma ponte sobre o canal e conte quantas você vê.'},
-{id:'natal',t:'Vila de Natal',ic:'🎄',ill:scene('linear-gradient(#1f3b63,#3a5f8f)','<div class="e2"><span>🎄</span><span style="font-size:64px">⛸️</span><span style="font-size:50px">✨</span></div>'),
- s:'No fim do ano, um jardim de Milão vira uma vila de Natal, com casinhas de madeira, luzes e pista de patinação no gelo.',
- c:'Na Itália, quem traz presentes no dia 6 de janeiro é a Befana, uma bruxinha boazinha que voa de vassoura e deixa doces para as crianças — e carvão de açúcar para as levadas!',d:'Ache a maior árvore de Natal da vila.'},
+{id:'natal',t:'Natal em Milão',ic:'🎄',ill:scene('linear-gradient(#1f3b63,#3a5f8f)','<div class="e2"><span>🎄</span><span style="font-size:64px">⛸️</span><span style="font-size:50px">✨</span></div>'),
+ s:'No fim do ano, Milão se enche de luzes! Tem uma árvore de Natal gigante na Praça do Duomo e uma vila de Natal com casinhas de madeira e pista de patinação no gelo.',
+ c:'Na Itália, quem traz presentes no dia 6 de janeiro é a Befana, uma bruxinha boazinha que voa de vassoura e deixa doces para as crianças — e carvão de açúcar para as levadas!',d:'Ache a árvore de Natal gigante na frente do Duomo.'},
 {id:'gelato',t:'Gelato',ic:'🍨',ill:scene('linear-gradient(#ffe0ef,#fff)','<span>🍨</span>'),
  s:'Gelato é o sorvete italiano. Ele é mais cremoso e tem menos ar que o sorvete comum, por isso o sabor fica mais forte. Na Itália, a sorveteria se chama gelateria.',
  c:'O sabor stracciatella, de creme com raspinhas de chocolate, foi inventado pertinho de Milão, na cidade de Bérgamo, em 1961.',d:'Peça em italiano: "Un gelato, per favore!"'},
@@ -157,6 +160,10 @@ const B=[
  s:'Cada linha do metrô de Milão tem uma cor: vermelha, verde, amarela, lilás e azul. A linha azul é a mais nova e vai até o aeroporto de Linate.',
  c:'A linha lilás e a linha azul funcionam sem motorista. O trem anda sozinho!',d:'Diga a cor de cada linha que vocês usarem.'}
 ];
+const PH={"duomo": ["20110724_Milan_Cathedral_5260.jpg", "Jakub Hałun"], "madonnina": ["La_Madonnina,_Duomo_di_Milano_(30785030576).jpg", "Dimitris Kamaras"], "terracos": ["View_west_along_Duomo_roof,_Milan.jpg", ""], "galleria": ["Spinning_the_bull_in_the_Galleria_Vittorio_Emanuele_II,_Milan.jpg", "Daniel Case"], "leonardo": ["Leonardo_da_Vinci_statue_in_Piazza_della_Scala,_Milan.jpg", "Daniel Case"], "sub": ["20110726_Enrico_Toti_(S_506)_6367.jpg", "Jakub Hałun"], "castelo": ["20110725_Castello_Sforzesco_Milan_5557.jpg", "Jakub Hałun"], "parque": ["Il_Parco_Sempione_a_Milano_e_sullo_sfondo_l'Arco_della_Pace.jpg", "Maurizio Giuliano"], "navigli": ["Naviglio_Grande,_Milan,_Italy.jpg", "FlavMi"], "natal": ["Albero_di_Natale_Milano_2021_(1).jpg", "Andr€a"], "gelato": ["Gelateria_italiana.jpg", "Lasagnolo9"], "pizza": ["Pizza_Margherita_(14703152728).jpg", "jeffreyw"], "panettone": ["Panettone_-_Nicolettone_2017_-_IMG_7085_(31752542285).jpg", "Nicola"], "risotto": ["Risotto_alla_Milanese.JPG", "Number55"], "bonde": ["ATM_Tram_\"Ventotto\"_1799_(17319912075).jpg", "Markus Eigenheer"], "metro": ["Treno_M4_in_arrivo_a_Dateo,_2022.jpg", ""]};
+const purl=f=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(f)+'?width=640';
+const ppage=f=>'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(f);
+const phImg=(id,c)=>PH[id]?`<img class="${c}" src="${purl(PH[id][0])}" alt="" loading="lazy" onerror="this.remove()">`:'';
 $('heroDuomo').innerHTML=SV.duomo;
 
 /* voz e sons */
@@ -176,7 +183,7 @@ function draw(){
  $('pls').innerHTML=S.p.map((x,i)=>`<button class="pl${i===S.cur?' on':''}" data-p="${i}" style="--pc:${x.c}"><span class="pn"></span><span><i>${x.d.length}/16</i> <span data-ed="${i}" aria-label="mudar nome">✏️</span></span></button>`).join('');
  [...$('pls').querySelectorAll('.pn')].forEach((el,i)=>el.textContent=S.p[i].n);
  const won=new Set(LINES.filter(L=>L.every(i=>p.d.includes(B[i].id))).flat());
- $('grid').innerHTML=B.map((b,i)=>`<button class="sq${p.d.includes(b.id)?' done':''}${won.has(i)?' win':''}" data-i="${i}"><span class="ic">${b.ic}</span><b>${b.t}</b></button>`).join('');
+ $('grid').innerHTML=B.map((b,i)=>`<button class="sq${p.d.includes(b.id)?' done':''}${won.has(i)?' win':''}" data-i="${i}"><span class="ic">${b.ic}${phImg(b.id,'gph')}</span><b>${b.t}</b></button>`).join('');
  const nl=LINES.filter(L=>L.every(i=>p.d.includes(B[i].id))).length;
  $('score').textContent=`${p.d.length} de 16 marcados · ${nl} bingo${nl===1?'':'s'}`;
  $('snd').textContent=S.mute?'🔇 Som':'🔈 Som';
@@ -188,7 +195,7 @@ $('nf').addEventListener('submit',e=>{e.preventDefault();const v=$('nmi').value.
 $('nmd').addEventListener('click',e=>{if(e.target.id==='nmd')$('nmd').style.display='none'});
 
 let open=-1;
-function modal(i){open=i;const b=B[i];$('ill').style.background=b.ill.bg;$('ill').innerHTML=b.ill.inner;$('mt').textContent=b.t;$('ms').textContent=b.s;$('mcur').textContent=b.c;$('mdes').textContent=b.d;seenBtn();$('md').style.display='block';$('md').scrollTop=0;snd('tap')}
+function modal(i){open=i;const b=B[i];$('ill').style.background=b.ill.bg;$('ill').innerHTML=b.ill.inner+phImg(b.id,'mph');const ph=PH[b.id];$('mcred').innerHTML=ph?`Foto: ${ph[1]?ph[1]+' / ':''}<a href="${ppage(ph[0])}">Wikimedia Commons</a> (licença livre)`:'';$('mt').textContent=b.t;$('ms').textContent=b.s;$('mcur').textContent=b.c;$('mdes').textContent=b.d;seenBtn();$('md').style.display='block';$('md').scrollTop=0;snd('tap')}
 function seenBtn(){const has=P().d.includes(B[open].id);const el=$('mseen');el.textContent=has?'✔ Já vi! (desmarcar)':'Eu vi! ✔';el.classList.toggle('un',has)}
 $('grid').addEventListener('click',e=>{const b=e.target.closest('.sq');if(b)modal(+b.dataset.i)});
 $('mhear').onclick=()=>{const b=B[open];say(`${b.t}. ${b.s} Curiosidade: ${b.c} Desafio: ${b.d}`)};
